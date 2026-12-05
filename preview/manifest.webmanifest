@@ -1,0 +1,24 @@
+{
+  "name": "ROBE FIT · Train Smart · Get Strong",
+  "short_name": "ROBE FIT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b08",
+  "theme_color": "#090b08",
+  "description": "La tua app personale di allenamento ROBE FIT",
+  "icons": [
+    {
+      "src": "../assets/robefit-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/robefit-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
