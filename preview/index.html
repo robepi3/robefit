@@ -45,6 +45,35 @@ function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style
 function go(p){document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));document.getElementById(p).classList.remove('hide');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='workout')renderWorkout();if(p==='progress')renderProgress();window.scrollTo(0,0)}
 function saveNick(){state.nick=document.getElementById('nickname').value.trim();save();toast('Profilo salvato')}
 function isLogComplete(log){return Array.isArray(log?.sets)&&log.sets.length>0&&log.sets.every(s=>!!s.done)}
+function normalizeDuplicateLogs(){
+  if(!Array.isArray(state.logs)||state.logs.length<2)return false;
+  const groups=new Map(),merged=[];
+  for(const log of state.logs){
+    const valid=log&&log.date&&log.day&&log.week;
+    const k=valid?[log.date,log.day,log.week].join('|'):null;
+    if(!k){merged.push(log);continue}
+    if(!groups.has(k)){groups.set(k,log);continue}
+    const prior=groups.get(k),priorComplete=isLogComplete(prior),nextComplete=isLogComplete(log);
+    const winner=nextComplete&&!priorComplete?log:prior;
+    const other=winner===prior?log:prior;
+    const sets=new Map();
+    for(const s of [...(other.sets||[]),...(winner.sets||[])]){
+      const sk=String(s.exercise||'')+'|'+String(s.set??'');
+      const old=sets.get(sk);
+      if(!old||(!old.done&&s.done))sets.set(sk,{...s});
+      else if(old&&(!old.load&&s.load||(!old.reps&&s.reps)))sets.set(sk,{...old,...s,done:!!(old.done||s.done)});
+    }
+    const combined={...other,...winner,sets:[...sets.values()]};
+    combined.completed=isLogComplete(combined);
+    groups.set(k,combined);
+  }
+  merged.push(...groups.values());
+  if(merged.length===state.logs.length)return false;
+  state.logs=merged;
+  localStorage.setItem(KEY,JSON.stringify(state));
+  persistIndexedBackup();
+  return true;
+}
 function refresh(){renderSchedule();document.getElementById('helloName').textContent=state.nick?', '+state.nick:'';document.getElementById('nickname').value=state.nick||'';let p=state.program;document.getElementById('programLabel').textContent=p?p.name:'NESSUNA SCHEDA';document.getElementById('programInfo').textContent=p?p.days.length+' giornate · '+p.weeks.length+' settimane · '+p.exercises.length+' esercizi':'Nessun file importato.';let loaded=document.getElementById('loadedProgramInfo');if(loaded)loaded.textContent=p?p.name+' · '+p.days.length+' giornate · '+p.weeks.length+' settimane · '+p.exercises.length+' esercizi':'Nessuna scheda caricata. Importa un file Excel per iniziare.';let completedLogs=(state.logs||[]).filter(isLogComplete);document.getElementById('totalSessions').textContent=completedLogs.length;document.getElementById('monthLabel').textContent=new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'});document.getElementById('homeTitle').textContent=p?'La costanza si costruisce una seduta alla volta.':'Costruisci la tua costanza.';document.getElementById('nextText').textContent=p?'Programma caricato. Apri Workout per riprendere la seduta incompleta o scegliere la prossima.':'Importa la programmazione ricevuta dal tuo coach per iniziare.';if(p){let draftEntries=Object.entries(state.drafts||{}).filter(([k,d])=>Array.isArray(d.sets)&&d.sets.length);draftEntries.sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));let draftChoice=null;for(let [key] of draftEntries){let found=p.weeks.flatMap((w,wi)=>p.days.map((d,di)=>({key,week:w,wi,day:d.name,di}))).find(x=>sessionKey(x.day,x.week)===key);if(found){draftChoice=found;break}}let last=[...(state.logs||[])].reverse().find(l=>p.days.some(d=>d.name===l.day)&&p.weeks.includes(l.week));let di=draftChoice?draftChoice.di:(last?p.days.findIndex(d=>d.name===last.day):0),wi=draftChoice?draftChoice.wi:(last?p.weeks.indexOf(last.week):0);document.getElementById('daySelect').innerHTML=p.days.map((d,i)=>'<option value="'+i+'">'+esc(d.name)+'</option>').join('');document.getElementById('weekSelect').innerHTML=p.weeks.map((w,i)=>'<option value="'+i+'">'+esc(w)+'</option>').join('');document.getElementById('daySelect').value=String(Math.max(0,di));document.getElementById('weekSelect').value=String(Math.max(0,wi));let planned=p.days.map(d=>d.weekday).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),dates=new Set(completedLogs.map(l=>l.date)),streak=0,cursor=new Date();cursor.setHours(12,0,0,0);for(let n=0;n<370;n++){let wd=(cursor.getDay()+6)%7;if(planned.includes(wd)){if(dates.has(localDateKey(cursor)))streak++;else if(localDateKey(cursor)!==localDateKey(new Date()))break}cursor.setDate(cursor.getDate()-1)}document.getElementById('streak').textContent='🔥 '+streak}else document.getElementById('streak').textContent='🔥 0';drawCalendar()}
 function renderSchedule(){let box=document.getElementById('scheduleConfig');if(!box)return;let p=state.program;if(!p){box.innerHTML='<p class=\"fine\">Importa prima una programmazione.</p>';return}let opts=['Da assegnare','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];box.innerHTML=p.days.map((d,i)=>'<div class=\"row\"><b>Workout '+esc(d.name)+'</b><select class=\"field\" style=\"max-width:170px\" onchange=\"setWeekday('+i+',this.value)\">'+opts.map((o,j)=>'<option value=\"'+(j-1)+'\" '+((d.weekday===j-1)?'selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+'<p class=\"fine\">Se la tua programmazione ruota su giorni diversi ogni settimana, puoi lasciare “Da assegnare” e consultare comunque le sedute dalla sezione Workout.</p>'}function setWeekday(i,v){state.program.days[i].weekday=v===''?null:Number(v);save();toast('Calendario aggiornato')}
 function localDateKey(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
@@ -72,6 +101,7 @@ function restoreBackup(e){let f=e.target.files?.[0];if(!f)return;let r=new FileR
 function resetLogs(){if(confirm('Vuoi cancellare lo storico degli allenamenti? La programmazione resterà salvata.')){state.logs=[];save();toast('Storico azzerato')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderProduct(){let items=[{name:'Set fitness workout',description:'Attrezzatura essenziale per allenarti anche a casa.',url:'https://amzn.to/3fn3eKp',img:'https://robefit.wordpress.com/wp-content/uploads/2020/11/744c9dbe-48d1-4bb8-a980-8f210b4aff81.jpeg'},{name:'Pantaloncini Legea sport',description:'Pantaloncini sportivi in poliestere, con logo ricamato.',url:'https://amzn.to/3ec2KpL',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/pantaloncini-legea.jpg'}];let idx=Math.floor(Date.now()/86400000)%items.length,p=items[idx];document.getElementById('productName').textContent=p.name;document.getElementById('productDescription').textContent=p.description;document.getElementById('productImage').src=p.img;document.getElementById('amazonLink').href=p.url}renderProduct();
+if(normalizeDuplicateLogs()){};
 refresh();
 recoverIndexedBackup();
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}</script></body></html>
