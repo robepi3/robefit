@@ -42,7 +42,7 @@ function recoverIndexedBackup(){try{if(localStorage.getItem(KEY)||!('indexedDB' 
 function save(){localStorage.setItem(KEY,JSON.stringify(state));persistIndexedBackup();refresh()}
 function saveDraft(){state.drafts=state.drafts||{};Object.values(state.drafts).forEach(d=>{if(!Array.isArray(d.sets))d.sets=[];if(!d.loads||typeof d.loads!=='object')d.loads={}});localStorage.setItem(KEY,JSON.stringify(state));persistIndexedBackup()}
 function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
-function go(p){document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));document.getElementById(p).classList.remove('hide');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='workout')renderWorkout();if(p==='progress')renderProgress();window.scrollTo(0,0)}
+function go(p){document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));document.getElementById(p).classList.remove('hide');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='profile')refresh();if(p==='workout')renderWorkout();if(p==='progress')renderProgress();window.scrollTo(0,0)}
 function saveNick(){state.nick=document.getElementById('nickname').value.trim();save();toast('Profilo salvato')}
 function isLogComplete(log){return Array.isArray(log?.sets)&&log.sets.length>0&&log.sets.every(s=>!!s.done)}
 function normalizeDuplicateLogs(){
