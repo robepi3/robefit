@@ -82,7 +82,8 @@ function renderProduct(){const items=[
 {name:'Echo Dot Alexa',description:'Controlla musica, sveglie, notizie e dispositivi smart con la voce.',url:'https://amzn.to/2STPjkE',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/echo-dot-alexa.jpg'},
 {name:'Bendaggi Leone',description:'Bendaggi per proteggere mani e polsi durante l’attività sportiva.',url:'https://amzn.to/3658OhM',img:'https://robefit.wordpress.com/wp-content/uploads/2020/09/img_1322.jpg'},
 {name:'Adidas leggings',description:'Essentials Linear da donna: leggings comodi per le attività quotidiane e la palestra.',url:'https://amzn.to/2GBKGZk',img:'https://robefit.wordpress.com/wp-content/uploads/2020/09/pant-1.jpg'},
-{name:'Kindle',description:'Allenare il corpo è importante, ma anche la mente merita il suo tempo.',url:'https://link.amazon/B06gdt005',img:'https://robefit.wordpress.com/wp-content/uploads/2020/08/img_2944.jpg'}
+{name:'Kindle',description:'Allenare il corpo è importante, ma anche la mente merita il suo tempo.',url:'https://link.amazon/B06gdt005',img:'https://robefit.wordpress.com/wp-content/uploads/2020/08/img_2944.jpg'},
+{name:'HOMCOM Stazione Fitness Multifunzione',description:'Palestra multifunzione in acciaio con pacco pesi da 45 kg, esercizi per parte superiore e inferiore del corpo e dimensioni 148 × 108 × 207 cm.',url:'https://www.amazon.it/dp/B09K6LT9YL?tag=robepi303-21',img:'https://robefit.wordpress.com/wp-content/uploads/2026/12/homcom-stazione-fitness-a91-132.jpg'}
 ];const idx=Math.floor(Date.now()/86400000)%items.length,p=items[idx];document.getElementById('productName').textContent=p.name;document.getElementById('productDescription').textContent=p.description;document.getElementById('productImage').src=p.img;document.getElementById('amazonLink').href=p.url}renderProduct();
 refresh();
 recoverIndexedBackup();
