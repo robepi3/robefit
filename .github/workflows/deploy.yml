@@ -1,4 +1,4 @@
-name: Deploy FitCoach to GitHub Pages
+name: Deploy ROBE FIT to GitHub Pages
 
 on:
   push:
