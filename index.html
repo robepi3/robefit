@@ -72,6 +72,7 @@ function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileRea
 function resetLogs(){if(confirm('Vuoi cancellare lo storico degli allenamenti? La programmazione resterà salvata.')){state.logs=[];save();toast('Storico azzerato')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+function renderProduct(){let items=[{name:'Set fitness workout',description:'Attrezzatura essenziale per allenarti anche a casa.',url:'https://amzn.to/3fn3eKp',img:'https://robefit.wordpress.com/wp-content/uploads/2020/11/744c9dbe-48d1-4bb8-a980-8f210b4aff81.jpeg'},{name:'Pantaloncini Legea sport',description:'Pantaloncini sportivi in poliestere, con logo ricamato.',url:'https://amzn.to/3ec2KpL',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/pantaloncini-legea.jpg'}];let idx=Math.floor(Date.now()/86400000)%items.length,p=items[idx];document.getElementById('productName').textContent=p.name;document.getElementById('productDescription').textContent=p.description;document.getElementById('productImage').src=p.img;document.getElementById('amazonLink').href=p.url}renderProduct();
 refresh();
 recoverIndexedBackup();
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}</script></body></html>
