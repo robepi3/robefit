@@ -175,9 +175,13 @@
       </div>
 
       <div class="prog-box">
-        <b>ESPORTA DATI E ALLENAMENTI</b>
-        <p class="fine">Esporta un file JSON con nome, scheda, giorni di allenamento, sedute registrate e progressi.</p>
-        <button class="btn" type="button" onclick="backup()">ESPORTA BACKUP COMPLETO</button>
+        <b>BACKUP E RIPRISTINO DATI</b>
+        <p class="fine">Salva o recupera nome, scheda, giorni di allenamento, sedute registrate e progressi tramite un file JSON.</p>
+        <div class="grid" style="margin-top:10px">
+          <button class="btn" type="button" onclick="backup()">ESPORTA BACKUP</button>
+          <label class="btn secondary" for="homeBackupFile" style="display:block;text-align:center;cursor:pointer">RIPRISTINA BACKUP</label>
+        </div>
+        <input id="homeBackupFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(event)">
       </div>
     </div>
   </section>
