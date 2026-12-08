@@ -1,5 +1,5 @@
-const CACHE='robefit-v7-excel-import';
-const CORE=['./','./index.html','./manifest.webmanifest','./assets/robefit-icon-180.png','./assets/robefit-icon-192.png','./assets/robefit-icon-512.png'];
+const CACHE='robefit-v8-local-excel';
+const CORE=['./','./index.html','./manifest.webmanifest','./assets/robefit-icon-180.png','./assets/robefit-icon-192.png','./assets/robefit-icon-512.png','./xlsx.full.min.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
