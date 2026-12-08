@@ -1,159 +1,1023 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b08"><meta name="apple-mobile-web-app-capable" content="yes"><title>ROBE FIT · Allenamento</title>
-<script src="./xlsx.full.min.js"></script>
-<style>
-:root{--bg:#090b08;--panel:#151914;--panel2:#1d231b;--line:#30392c;--lime:#c6ff00;--lime2:#a9df00;--white:#f5f7f2;--muted:#a3ab9c;--red:#ff6b6b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,-apple-system,sans-serif;padding-bottom:88px}button,input,select{font:inherit}button{border:0;cursor:pointer}.wrap{max-width:760px;margin:auto;padding:18px 16px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{font-weight:900;letter-spacing:2px}.brand b{color:var(--lime)}.sub{font-size:12px;color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.hero{background:linear-gradient(145deg,#1d2811,#11170d);border-color:#526b1b}.eyebrow{font-size:11px;color:var(--lime);font-weight:800;letter-spacing:1.4px}.h1{font-size:27px;font-weight:850;margin:7px 0}.muted{color:var(--muted)}.btn{background:var(--lime);color:#10140a;font-weight:850;padding:13px 16px;border-radius:12px;width:100%;margin-top:10px}.btn.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}.btn.small{width:auto;padding:9px 12px;margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:13px}.num{font-size:25px;font-weight:900;color:var(--lime)}.nav{position:fixed;bottom:0;left:0;right:0;background:#10140f;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}.nav button{background:none;color:var(--muted);font-size:11px;display:grid;gap:4px;justify-items:center}.nav button.active{color:var(--lime)}.nav i{font-style:normal;font-size:20px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{border:1px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;background:var(--panel2);font-size:12px}.day.planned{border-color:#698724;background:#1a2213;color:var(--white)}.day.done{background:#b8f34a;color:#10140a;border-color:#b8f34a;font-weight:900}.day.incomplete{background:#f2c94c;color:#171307;border-color:#f2c94c;font-weight:900}.day.missed{background:#ff6b6b;color:#210707;border-color:#ff6b6b;font-weight:900}.day.today{outline:2px solid var(--lime);outline-offset:2px}.exercise{padding:17px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.tag{font-size:11px;color:var(--lime);border:1px solid #536a20;border-radius:20px;padding:4px 8px}.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0;padding:13px 14px;background:#0d100c;border:1px solid var(--line);border-radius:13px;transition:background .18s,border-color .18s}.setrow.done{background:#1b2810;border-color:var(--lime)}.set-target{font-size:15px;font-weight:750}.set-target b{color:var(--lime);font-size:17px}.workout-heading{background:linear-gradient(135deg,#202b13,#141a11);border:1px solid #536a20;border-radius:14px;padding:14px;margin-bottom:12px}.workout-heading strong{display:block;color:var(--lime);font-size:12px;letter-spacing:1px}.workout-heading span{display:block;font-size:20px;font-weight:900;margin-top:5px}.exercise-title{font-size:19px;font-weight:900}.prescription{font-size:14px;color:var(--muted);font-weight:650;margin-top:4px}.prescription b{color:var(--lime);font-size:17px}.workout-note{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 2px}.amazonBtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#ffb900;color:#111;font-weight:950;font-size:17px;padding:17px;border-radius:13px;text-decoration:none;margin-top:15px;box-shadow:0 4px 0 #b87900}.amazonBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b87900}.productImg{width:100%;max-height:210px;object-fit:contain;border-radius:12px;background:#fff;margin:12px 0}.hide{display:none!important}.field{width:100%;padding:12px;background:#0d100c;border:1px solid var(--line);color:white;border-radius:10px;margin:7px 0}.fine{font-size:11px;color:var(--muted);line-height:1.45}.product{background:linear-gradient(130deg,#1b2117,#111510)}.pill{display:inline-block;background:#29351a;color:var(--lime);padding:5px 9px;border-radius:30px;font-size:11px}.empty{text-align:center;padding:30px 12px;color:var(--muted)}.rep-control{display:flex;align-items:center;gap:8px}.rep-adjust{width:36px;height:36px;border-radius:50%;background:#29351a;color:var(--lime);font-weight:900;font-size:20px;border:1px solid #536a20}.rep-value{min-width:42px;text-align:center;background:#0d100c;border:1px solid var(--line);border-radius:9px;padding:8px;font-weight:900}.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--lime);color:#111;padding:10px 16px;border-radius:12px;font-weight:800;display:none;z-index:30}.setrow>label{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.setrow>label input{width:24px;height:24px;accent-color:var(--lime);margin:0}.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.modal-backdrop.hide{display:none!important}.day-sheet{width:min(100%,760px);max-height:78vh;overflow:auto;background:#151914;border:1px solid #536a20;border-radius:22px 22px 16px 16px;padding:12px 16px 20px;box-shadow:0 -12px 40px rgba(0,0,0,.4);animation:sheet-in .2s ease-out}@keyframes sheet-in{from{transform:translateY(28px);opacity:.7}to{transform:translateY(0);opacity:1}}.sheet-handle{width:42px;height:4px;border-radius:9px;background:#596252;margin:0 auto 14px}.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.sheet-close{width:36px;height:36px;border-radius:50%;background:#29351a;color:var(--lime);font-size:23px;line-height:1}.sheet-log{background:#0d100c;border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}.sheet-log-title{font-weight:850;margin-bottom:5px}.sheet-set{padding:5px 0 5px 10px;border-top:1px solid #252d23;font-size:12px;color:var(--muted)}.day.has-log{cursor:pointer;box-shadow:inset 0 0 0 1px rgba(16,20,10,.18)}.day.has-log:active{transform:scale(.96)}.history-card{background:#0d100c;border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}.history-card .history-date{font-weight:850;color:var(--white)}.history-card .history-meta{font-size:11px;color:var(--muted);margin-top:4px}.setup-intro{max-width:620px;margin:10px auto 22px}.setup-step{border-left:3px solid var(--lime);padding-left:12px;margin:18px 0}.prog-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
-</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./assets/robefit-icon-192.png?v=4"><link rel="apple-touch-icon" sizes="180x180" href="./assets/robefit-icon-180.png?v=4"><meta name="apple-mobile-web-app-title" content="ROBE FIT"><meta name="application-name" content="ROBE FIT"><meta name="msapplication-TileColor" content="#090b08"><meta name="msapplication-TileImage" content="./assets/robefit-icon-192.png?v=4"><meta name="theme-color" content="#090b08"><meta name="mobile-web-app-capable" content="yes"></head><body>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b08">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ROBE FIT · Allenamento</title>
+  <script src="./xlsx.full.min.js"></script>
+  <style>
+    :root{
+      --bg:#090b08;
+      --panel:#151914;
+      --panel2:#1d231b;
+      --line:#30392c;
+      --lime:#c6ff00;
+      --lime2:#a9df00;
+      --white:#f5f7f2;
+      --muted:#a3ab9c;
+      --red:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--white);
+      font:15px system-ui,-apple-system,sans-serif;
+      padding-bottom:88px;
+    }
+    button,input,select{font:inherit}
+    button{border:0;cursor:pointer}
+    .wrap{max-width:760px;margin:auto;padding:18px 16px}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{font-weight:900;letter-spacing:2px}
+    .brand b{color:var(--lime)}
+    .sub{font-size:12px;color:var(--muted)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+    .hero{background:linear-gradient(145deg,#1d2811,#11170d);border-color:#526b1b}
+    .eyebrow{font-size:11px;color:var(--lime);font-weight:800;letter-spacing:1.4px}
+    .h1{font-size:27px;font-weight:850;margin:7px 0}
+    .muted{color:var(--muted)}
+    .btn{background:var(--lime);color:#10140a;font-weight:850;padding:13px 16px;border-radius:12px;width:100%;margin-top:10px}
+    .btn.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}
+    .btn.small{width:auto;padding:9px 12px;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .grid-1{display:grid;grid-template-columns:1fr;gap:10px}
+    .stat{background:var(--panel2);border-radius:14px;padding:15px}
+    .num{font-size:27px;font-weight:900;color:var(--lime)}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#10140f;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+    .nav button{background:none;color:var(--muted);font-size:11px;display:grid;gap:4px;justify-items:center}
+    .nav button.active{color:var(--lime)}
+    .nav i{font-style:normal;font-size:20px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+    .day{border:1px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;background:var(--panel2);font-size:12px}
+    .day.planned{border-color:#698724;background:#1a2213;color:var(--white)}
+    .day.done{background:#b8f34a;color:#10140a;border-color:#b8f34a;font-weight:900}
+    .day.incomplete{background:#f2c94c;color:#171307;border-color:#f2c94c;font-weight:900}
+    .day.missed{background:#ff6b6b;color:#210707;border-color:#ff6b6b;font-weight:900}
+    .day.today{outline:2px solid var(--lime);outline-offset:2px}
+    .exercise{padding:17px 0;border-bottom:1px solid var(--line)}
+    .exercise:last-child{border:0}
+    .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0;padding:13px 14px;background:#0d100c;border:1px solid var(--line);border-radius:13px;transition:background .18s,border-color .18s}
+    .setrow.done{background:#1b2810;border-color:var(--lime)}
+    .set-target{font-size:15px;font-weight:750}
+    .workout-heading{background:linear-gradient(135deg,#202b13,#141a11);border:1px solid #536a20;border-radius:14px;padding:14px;margin-bottom:12px}
+    .workout-heading strong{display:block;color:var(--lime);font-size:12px;letter-spacing:1px}
+    .workout-heading span{display:block;font-size:20px;font-weight:900;margin-top:5px}
+    .exercise-title{font-size:19px;font-weight:900}
+    .prescription{font-size:14px;color:var(--muted);font-weight:650;margin-top:4px}
+    .prescription b{color:var(--lime);font-size:17px}
+    .workout-note{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 2px}
+    .amazonBtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#ffb900;color:#111;font-weight:950;font-size:17px;padding:17px;border-radius:13px;text-decoration:none;margin-top:15px;box-shadow:0 4px 0 #b87900}
+    .amazonBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b87900}
+    .productImg{width:100%;max-height:210px;object-fit:contain;border-radius:12px;background:#fff;margin:12px 0}
+    .hide{display:none!important}
+    .field{width:100%;padding:12px;background:#0d100c;border:1px solid var(--line);color:white;border-radius:10px;margin:7px 0}
+    .fine{font-size:11px;color:var(--muted);line-height:1.45}
+    .product{background:linear-gradient(130deg,#1b2117,#111510)}
+    .pill{display:inline-block;background:#29351a;color:var(--lime);padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700}
+    .empty{text-align:center;padding:30px 12px;color:var(--muted)}
+    .rep-control{display:flex;align-items:center;gap:8px}
+    .rep-adjust{width:36px;height:36px;border-radius:50%;background:#29351a;color:var(--lime);font-weight:900;font-size:20px;border:1px solid #536a20}
+    .rep-value{min-width:42px;text-align:center;background:#0d100c;border:1px solid var(--line);border-radius:9px;padding:8px;font-weight:900}
+    .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--lime);color:#111;padding:10px 16px;border-radius:12px;font-weight:800;display:none;z-index:30}
+    .setrow>label{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}
+    .setrow>label input{width:24px;height:24px;accent-color:var(--lime);margin:0}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+    .modal-backdrop.hide{display:none!important}
+    .day-sheet{width:min(100%,760px);max-height:78vh;overflow:auto;background:#151914;border:1px solid #536a20;border-radius:22px 22px 16px 16px;padding:12px 16px 20px;box-shadow:0 -12px 40px rgba(0,0,0,.4);animation:sheet-in .2s ease-out}
+    @keyframes sheet-in{from{transform:translateY(28px);opacity:.7}to{transform:translateY(0);opacity:1}}
+    .sheet-handle{width:42px;height:4px;border-radius:9px;background:#596252;margin:0 auto 14px}
+    .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .sheet-close{width:36px;height:36px;border-radius:50%;background:#29351a;color:var(--lime);font-size:23px;line-height:1}
+    .sheet-log{background:#0d100c;border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+    .sheet-log-title{font-weight:850;margin-bottom:5px}
+    .sheet-set{padding:5px 0 5px 10px;border-top:1px solid #252d23;font-size:12px;color:var(--muted)}
+    .day.has-log{cursor:pointer;box-shadow:inset 0 0 0 1px rgba(16,20,10,.18)}
+    .day.has-log:active{transform:scale(.96)}
+    .history-card{background:#0d100c;border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+    .history-card .history-date{font-weight:850;color:var(--white)}
+    .history-card .history-meta{font-size:11px;color:var(--muted);margin-top:4px}
+    .setup-intro{max-width:620px;margin:10px auto 22px}
+    .setup-step{border-left:3px solid var(--lime);padding-left:12px;margin:18px 0}
+    .prog-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+    .selector-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;flex:1}
+    .selector-label{display:block;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--lime);margin-bottom:4px}
+  </style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/robefit-icon-192.png?v=4">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/robefit-icon-180.png?v=4">
+  <meta name="apple-mobile-web-app-title" content="ROBE FIT">
+  <meta name="application-name" content="ROBE FIT">
+  <meta name="msapplication-TileColor" content="#090b08">
+  <meta name="msapplication-TileImage" content="./assets/robefit-icon-192.png?v=4">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
 <div class="wrap">
-<header class="top"><div><div class="brand">ROBE <b>FIT</b></div><div class="sub">TRAIN SMART · GET STRONG</div></div><span class="pill" id="programLabel">NESSUNA SCHEDA</span></header>
+  <header class="top">
+    <div>
+      <div class="brand">ROBE <b>FIT</b></div>
+      <div class="sub">TRAIN SMART · GET STRONG</div>
+    </div>
+    <span class="pill" id="programLabel">NESSUNA SCHEDA</span>
+  </header>
 
-<section id="home">
-<div class="card hero"><div class="eyebrow">BENTORNATO <span id="helloName"></span></div><div class="h1" id="homeTitle">Costruisci la tua costanza.</div><div class="muted" id="nextText">Importa la tua programmazione per iniziare.</div><button class="btn" onclick="go('workout')">VAI ALL'ALLENAMENTO →</button></div>
-<div class="card"><div class="row"><b>IL TUO SLANCIO</b><span class="pill" id="monthLabel"></span></div><p class="fine">Ogni giorno del mese mostra gli allenamenti eseguiti o quelli previsti dalla tua programmazione.</p><div class="daygrid" id="calendar"></div><p class="fine" id="calendarSummary"></p></div>
-<div class="grid"><div class="stat"><div class="num" id="totalSessions">0</div><div class="fine">Allenamenti completati</div></div><div class="stat"><div class="num" id="streak">🔥 0</div><div class="fine">Slancio serie consecutiva</div></div></div>
-<div class="card" id="homeProgramBox">
-<div class="row"><b>BOX PROGRAMMAZIONE</b><span class="pill" id="programMetaPill">SCHEDA</span></div>
-<p class="muted" id="programInfo">Nessun file importato.</p>
-<div class="prog-box">
-<label class="fine">MODIFICA / SOSTITUISCI SCHEDA EXCEL (.XLSX / .XLS)</label>
-<input id="homeExcelFile" class="field" type="file" accept=".xlsx,.xls">
-<button class="btn secondary" onclick="importExcel('homeExcelFile','homeImportStatus')">AGGIORNA SCHEDA EXCEL</button>
-<div id="homeImportStatus" class="fine" style="margin-top:8px"></div>
-</div>
-<div class="prog-box">
-<b>GIORNI DI ALLENAMENTO</b>
-<div id="homeScheduleConfig" style="margin-top:8px"></div>
-</div>
-<div class="prog-box">
-<b>ESPORTA DATI E ALLENAMENTI</b>
-<p class="fine">Esporta un file JSON con nome, scheda, giorni, allenamenti registrati e progressi.</p>
-<button class="btn" onclick="backup()">ESPORTA BACKUP COMPLETO</button>
-</div>
-</div>
-</section>
+  <!-- HOME -->
+  <section id="home">
+    <div class="card hero">
+      <div class="eyebrow">BENTORNATO<span id="helloName"></span></div>
+      <div class="h1" id="homeTitle">Costruisci la tua costanza.</div>
+      <div class="muted" id="nextText">Importa la tua programmazione per iniziare.</div>
+      <button class="btn" type="button" onclick="go('workout')">VAI ALL'ALLENAMENTO →</button>
+    </div>
 
-<section id="workout" class="hide">
-<div class="eyebrow">ALLENAMENTO</div><div class="h1">La tua scheda</div>
-<div id="workoutOverview" class="card"></div>
-<div class="row">
-<select class="field" id="weekSelect" aria-label="Seleziona settimana" onchange="onSessionSelectorChange()"></select>
-<select class="field" id="daySelect" aria-label="Seleziona seduta" onchange="onSessionSelectorChange()"></select>
+    <div class="card">
+      <div class="row">
+        <b>IL TUO SLANCIO</b>
+        <span class="pill" id="monthLabel"></span>
+      </div>
+      <p class="fine">Ogni giorno del mese mostra gli allenamenti eseguiti o quelli previsti dalla tua programmazione.</p>
+      <div class="daygrid" id="calendar"></div>
+      <p class="fine" id="calendarSummary"></p>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="num" id="totalSessions">0</div>
+        <div class="fine">Allenamenti completati</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="streak">🔥 0</div>
+        <div class="fine">Slancio serie consecutiva</div>
+      </div>
+    </div>
+
+    <div class="card" id="homeProgramBox">
+      <div class="row">
+        <b>BOX PROGRAMMAZIONE</b>
+        <span class="pill" id="programMetaPill">SCHEDA</span>
+      </div>
+      <p class="muted" id="programInfo">Nessun file importato.</p>
+
+      <div class="prog-box">
+        <label class="fine" for="homeExcelFile">MODIFICA O SOSTITUISCI SCHEDA EXCEL (.XLSX / .XLS)</label>
+        <input id="homeExcelFile" class="field" type="file" accept=".xlsx,.xls">
+        <button class="btn secondary" type="button" onclick="importExcel('homeExcelFile','homeImportStatus')">AGGIORNA SCHEDA EXCEL</button>
+        <div id="homeImportStatus" class="fine" style="margin-top:8px"></div>
+      </div>
+
+      <div class="prog-box">
+        <b>GIORNI DI ALLENAMENTO</b>
+        <div id="homeScheduleConfig" style="margin-top:8px"></div>
+      </div>
+
+      <div class="prog-box">
+        <b>ESPORTA DATI E ALLENAMENTI</b>
+        <p class="fine">Esporta un file JSON con nome, scheda, giorni di allenamento, sedute registrate e progressi.</p>
+        <button class="btn" type="button" onclick="backup()">ESPORTA BACKUP COMPLETO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKOUT -->
+  <section id="workout" class="hide">
+    <div class="eyebrow">ALLENAMENTO</div>
+    <div class="h1">La tua scheda</div>
+
+    <div class="grid" style="margin:12px 0">
+      <div class="selector-box">
+        <label class="selector-label" for="daySelect">WORKOUT</label>
+        <select class="field" id="daySelect" aria-label="Seleziona seduta" onchange="onSessionSelectorChange()"></select>
+      </div>
+      <div class="selector-box">
+        <label class="selector-label" for="weekSelect">SETTIMANA</label>
+        <select class="field" id="weekSelect" aria-label="Seleziona settimana" onchange="onSessionSelectorChange()"></select>
+      </div>
+    </div>
+
+    <div id="exerciseList" class="card">
+      <div class="empty">Importa un file Excel per visualizzare gli esercizi.</div>
+    </div>
+
+    <button class="btn" type="button" onclick="finishWorkout()">SALVA ALLENAMENTO</button>
+    <p class="fine">Puoi salvare anche una seduta parziale e riprenderla in seguito. La programmazione del coach resta invariata.</p>
+  </section>
+
+  <!-- PROGRESSI -->
+  <section id="progress" class="hide">
+    <div class="eyebrow">IL TUO PERCORSO</div>
+    <div class="h1">Progressi</div>
+
+    <div class="grid-1">
+      <div class="stat">
+        <div class="num" id="pSessions">0</div>
+        <div class="fine">Slancio allenamenti completati</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>Programmazione eseguita (dall'ultima a ritroso)</b>
+      <div id="history" class="fine" style="margin-top:12px">Ancora nessuna seduta registrata.</div>
+    </div>
+
+    <div class="card">
+      <b>Carichi registrati</b>
+      <div id="loads" class="fine" style="margin-top:12px">I carichi compariranno dopo le prime sedute.</div>
+    </div>
+  </section>
+
+  <!-- PRODOTTI -->
+  <section id="products" class="hide">
+    <div class="eyebrow">SELEZIONE ROBE FIT</div>
+    <div class="h1">Attrezzatura e abbigliamento</div>
+
+    <div class="card product">
+      <span class="pill" id="productCategory">SCELTO DA ROBE FIT</span>
+      <h2 id="productName">Set fitness workout</h2>
+      <img id="productImage" class="productImg" src="https://robefit.wordpress.com/wp-content/uploads/2020/11/744c9dbe-48d1-4bb8-a980-8f210b4aff81.jpeg" alt="Prodotto fitness">
+      <p class="muted" id="productDescription">Attrezzatura essenziale per allenarti anche a casa.</p>
+      <a id="amazonLink" class="amazonBtn" href="https://amzn.to/3fn3eKp" target="_blank" rel="sponsored nofollow noopener">🛒 VEDI PRODOTTO</a>
+      <button class="btn secondary" type="button" onclick="nextProduct()">PROSSIMO ARTICOLO →</button>
+      <p class="fine" style="text-align:center;margin-top:13px">ROBE FIT potrebbe ricevere una commissione dagli acquisti idonei effettuati tramite questo link affiliato, senza costi aggiuntivi per te.</p>
+    </div>
+
+    <p class="fine">Articoli e link fitness selezionati dal sito ROBE FIT.</p>
+  </section>
+
+  <!-- PROFILO (SOLO PRIMO ACCESSO) -->
+  <section id="profile" class="hide">
+    <div class="eyebrow">ROBE FIT · PRIMO ACCESSO</div>
+    <div class="h1" id="profileTitle">Configura il tuo profilo</div>
+    <p class="muted setup-intro" id="setupIntro">Questa schermata viene mostrata una sola volta per configurare il tuo profilo e la scheda di allenamento.</p>
+
+    <div class="card">
+      <div class="setup-step">
+        <b>1. Il tuo nome</b>
+        <p class="fine">Inserisci il nome con cui vuoi essere salutato nell'app.</p>
+      </div>
+      <input id="nickname" class="field" placeholder="Inserisci il tuo nome">
+    </div>
+
+    <div class="card">
+      <div class="setup-step">
+        <b>2. Carica la scheda in formato Excel</b>
+        <p class="fine">Seleziona il file .xlsx o .xls con le sedute e le settimane per rilevare automaticamente i giorni di allenamento.</p>
+      </div>
+      <input id="excelFile" class="field" type="file" accept=".xlsx,.xls">
+      <button class="btn secondary" type="button" onclick="importExcel('excelFile','importStatus')">CARICA E ANALIZZA SCHEDA</button>
+      <div id="importStatus" class="fine" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="setup-step">
+        <b>3. Seleziona i giorni della settimana in cui allenarti</b>
+        <p class="fine">Assegna i giorni della settimana in base alla scheda caricata.</p>
+      </div>
+      <div id="scheduleConfig"></div>
+    </div>
+
+    <div class="card">
+      <div class="setup-step">
+        <b>4. Ripristina un backup da un altro dispositivo</b>
+        <p class="fine">Hai già usato ROBE FIT su un altro dispositivo? Carica qui il file di backup (.json) per non perdere i tuoi progressi.</p>
+      </div>
+      <label class="btn secondary" style="display:block;text-align:center">RIPRISTINA BACKUP (.JSON)<input type="file" accept=".json" hidden onchange="restoreBackup(event)"></label>
+    </div>
+
+    <button class="btn" id="setupFinish" type="button" onclick="completeSetup()">ENTRA IN ROBE FIT →</button>
+  </section>
 </div>
-<div id="exerciseList" class="card"><div class="empty">Importa un file Excel per visualizzare gli esercizi.</div></div>
-<button class="btn" onclick="finishWorkout()">SALVA ALLENAMENTO</button>
-<p class="fine">Puoi salvare anche una seduta parziale e riprenderla in seguito. La programmazione del coach resta invariata.</p>
-</section>
 
-<section id="progress" class="hide">
-<div class="eyebrow">IL TUO PERCORSO</div><div class="h1">Progressi</div>
-<div class="grid"><div class="stat"><div class="num" id="pSessions">0</div><div class="fine">Allenamenti completati</div></div><div class="stat"><div class="num" id="pSets">0</div><div class="fine">Serie registrate</div></div></div>
-<div class="card"><b>Programmazione eseguita (dall'ultima a ritroso)</b><div id="history" class="fine" style="margin-top:12px">Ancora nessuna seduta registrata.</div></div>
-<div class="card"><b>Carichi registrati</b><div id="loads" class="fine" style="margin-top:12px">I carichi compariranno dopo le prime sedute.</div></div>
-</section>
-
-<section id="products" class="hide">
-<div class="eyebrow">SELEZIONE ROBE FIT</div><div class="h1">Attrezzatura e abbigliamento</div>
-<div class="card product"><span class="pill" id="productCategory">SCELTO DA ROBE FIT</span><h2 id="productName">Set fitness workout</h2><img id="productImage" class="productImg" src="https://robefit.wordpress.com/wp-content/uploads/2020/11/744c9dbe-48d1-4bb8-a980-8f210b4aff81.jpeg" alt="Prodotto fitness"><p class="muted" id="productDescription">Attrezzatura semplice per allenarti anche a casa.</p><a id="amazonLink" class="amazonBtn" href="https://amzn.to/3fn3eKp" target="_blank" rel="sponsored nofollow noopener">🛒 VEDI PRODOTTO</a><button class="btn secondary" type="button" onclick="nextProduct()">PROSSIMO ARTICOLO →</button><p class="fine" style="text-align:center;margin-top:13px">ROBE FIT potrebbe ricevere una commissione dagli acquisti idonei effettuati tramite questo link affiliato, senza costi aggiuntivi per te.</p></div>
-<p class="fine">Articoli e link fitness selezionati dal sito ROBE FIT.</p>
-</section>
-
-<section id="profile" class="hide">
-<div class="eyebrow">ROBE FIT · PRIMO ACCESSO</div>
-<div class="h1" id="profileTitle">Configura il tuo profilo</div>
-<p class="muted setup-intro" id="setupIntro">Questa schermata compare una sola volta per configurare il tuo account e la scheda.</p>
-<div class="card"><div class="setup-step"><b>1. Il tuo nome</b><p class="fine">Inserisci il nome con cui vuoi essere salutato nell'app.</p></div><input id="nickname" class="field" placeholder="Inserisci il tuo nome"></div>
-<div class="card"><div class="setup-step"><b>2. Carica scheda Excel</b><p class="fine">Seleziona il file .xlsx o .xls con le sedute e le settimane per rilevare automaticamente i giorni di allenamento.</p></div><input id="excelFile" class="field" type="file" accept=".xlsx,.xls"><button class="btn secondary" type="button" onclick="importExcel('excelFile','importStatus')">CARICA E ANALIZZA SCHEDA</button><div id="importStatus" class="fine" style="margin-top:10px"></div></div>
-<div class="card"><div class="setup-step"><b>3. Giorni della settimana in cui allenarti</b><p class="fine">Scegli i giorni in base alla scheda caricata.</p></div><div id="scheduleConfig"></div></div>
-<div class="card"><div class="setup-step"><b>4. Ripristina backup da altro dispositivo</b><p class="fine">Hai già usato ROBE FIT su un altro dispositivo? Carica qui il file di backup (.json) per recuperare nome, scheda, allenamenti e progressi.</p></div><label class="btn secondary" style="display:block;text-align:center">RIPRISTINA BACKUP (.JSON)<input type="file" accept=".json" hidden onchange="restoreBackup(event)"></label></div>
-<button class="btn" id="setupFinish" type="button" onclick="completeSetup()">ENTRA IN ROBE FIT →</button>
-</section>
+<div id="dayModal" class="modal-backdrop hide" onclick="if(event.target===this)closeDayDetails()">
+  <div class="day-sheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="eyebrow">IL TUO ALLENAMENTO</div>
+        <b id="dayModalTitle">Dettaglio giornata</b>
+      </div>
+      <button class="sheet-close" type="button" aria-label="Chiudi" onclick="closeDayDetails()">×</button>
+    </div>
+    <div id="dayModalContent"></div>
+  </div>
 </div>
 
-<div id="dayModal" class="modal-backdrop hide" onclick="if(event.target===this)closeDayDetails()"><div class="day-sheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle"><div class="sheet-handle"></div><div class="sheet-head"><div><div class="eyebrow">IL TUO ALLENAMENTO</div><b id="dayModalTitle">Dettaglio giornata</b></div><button class="sheet-close" type="button" aria-label="Chiudi" onclick="closeDayDetails()">×</button></div><div id="dayModalContent"></div></div></div>
-<nav class="nav"><button class="active" data-page="home" onclick="go('home')"><i>⌂</i>Home</button><button data-page="workout" onclick="go('workout')"><i>▤</i>Workout</button><button data-page="progress" onclick="go('progress')"><i>↗</i>Progressi</button><button data-page="products" onclick="go('products')"><i>◇</i>Prodotti</button></nav>
+<nav class="nav">
+  <button class="active" data-page="home" type="button" onclick="go('home')"><i>⌂</i>Home</button>
+  <button data-page="workout" type="button" onclick="go('workout')"><i>▤</i>Workout</button>
+  <button data-page="progress" type="button" onclick="go('progress')"><i>↗</i>Progressi</button>
+  <button data-page="products" type="button" onclick="go('products')"><i>◇</i>Prodotti</button>
+</nav>
+
 <div class="toast" id="toast"></div>
 
 <script>
 const KEY='robefit_v1';
-function defaultState(){return {nick:'',program:null,logs:[],drafts:{},lastSession:null,setupComplete:false}}
-let state=(()=>{try{let raw=localStorage.getItem(KEY)||localStorage.getItem('robefit_preview_v2');if(!raw)return defaultState();let parsed=JSON.parse(raw);return {...defaultState(),...(parsed&&typeof parsed==='object'?parsed:{})}}catch{return defaultState()}})();
+function defaultState(){
+  return {nick:'',program:null,logs:[],drafts:{},lastSession:null,setupComplete:false};
+}
+
+let state=(()=>{
+  try{
+    let raw=localStorage.getItem(KEY)||localStorage.getItem('robefit_preview_v2');
+    if(!raw)return defaultState();
+    let parsed=JSON.parse(raw);
+    return {...defaultState(),...(parsed&&typeof parsed==='object'?parsed:{})};
+  }catch{
+    return defaultState();
+  }
+})();
+
 let current=[],productOffset=0;
 
-function persistIndexedBackup(){try{if(!('indexedDB' in window))return;let req=indexedDB.open('robefit-database',1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains('appState'))db.createObjectStore('appState')};req.onsuccess=()=>{let db=req.result;try{let tx=db.transaction('appState','readwrite');tx.objectStore('appState').put(JSON.stringify(state),'current');tx.oncomplete=()=>db.close();tx.onerror=()=>db.close()}catch{db.close()}}}catch{}}
-function recoverIndexedBackup(){try{if(!('indexedDB' in window))return;let req=indexedDB.open('robefit-database',1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains('appState'))db.createObjectStore('appState')};req.onsuccess=()=>{let db=req.result;try{let tx=db.transaction('appState','readonly'),get=tx.objectStore('appState').get('current');get.onsuccess=()=>{if(get.result&&!localStorage.getItem(KEY)){try{state={...defaultState(),...JSON.parse(get.result)};localStorage.setItem(KEY,JSON.stringify(state));refresh();setupGate();toast('Dati recuperati dal dispositivo')}catch{}}db.close()};get.onerror=()=>db.close()}catch{db.close()}}}catch{}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}persistIndexedBackup();refresh()}
-function saveDraft(){state.drafts=state.drafts||{};Object.values(state.drafts).forEach(d=>{if(!Array.isArray(d.sets))d.sets=[];if(!d.loads||typeof d.loads!=='object')d.loads={};d.updatedAt=Date.now()});try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}persistIndexedBackup()}
-function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>x.style.display='none',2200)}
+function persistIndexedBackup(){
+  try{
+    if(!('indexedDB' in window))return;
+    let req=indexedDB.open('robefit-database',1);
+    req.onupgradeneeded=()=>{
+      let db=req.result;
+      if(!db.objectStoreNames.contains('appState'))db.createObjectStore('appState');
+    };
+    req.onsuccess=()=>{
+      let db=req.result;
+      try{
+        let tx=db.transaction('appState','readwrite');
+        tx.objectStore('appState').put(JSON.stringify(state),'current');
+        tx.oncomplete=()=>db.close();
+        tx.onerror=()=>db.close();
+      }catch{
+        db.close();
+      }
+    };
+  }catch{}
+}
 
-function isSetupDone(){return !!(state.setupComplete||(state.nick&&state.program&&Array.isArray(state.logs)&&state.logs.length))}
+function recoverIndexedBackup(){
+  try{
+    if(!('indexedDB' in window))return;
+    let req=indexedDB.open('robefit-database',1);
+    req.onupgradeneeded=()=>{
+      let db=req.result;
+      if(!db.objectStoreNames.contains('appState'))db.createObjectStore('appState');
+    };
+    req.onsuccess=()=>{
+      let db=req.result;
+      try{
+        let tx=db.transaction('appState','readonly');
+        let get=tx.objectStore('appState').get('current');
+        get.onsuccess=()=>{
+          if(get.result&&!localStorage.getItem(KEY)){
+            try{
+              state={...defaultState(),...JSON.parse(get.result)};
+              localStorage.setItem(KEY,JSON.stringify(state));
+              refresh();
+              setupGate();
+              toast('Dati recuperati dal dispositivo');
+            }catch{}
+          }
+          db.close();
+        };
+        get.onerror=()=>db.close();
+      }catch{
+        db.close();
+      }
+    };
+  }catch{}
+}
 
-function go(p){if(p==='profile'&&isSetupDone()){go('home');return}if(!isSetupDone()&&p!=='profile'){setupGate();return}document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));document.getElementById(p).classList.remove('hide');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='workout')renderWorkout();if(p==='progress')renderProgress();window.scrollTo(0,0)}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
+  persistIndexedBackup();
+  refresh();
+}
 
-function isLogComplete(log){return Array.isArray(log?.sets)&&log.sets.length>0&&log.sets.every(s=>!!s.done)}
+function saveDraft(){
+  state.drafts=state.drafts||{};
+  Object.values(state.drafts).forEach(d=>{
+    if(!Array.isArray(d.sets))d.sets=[];
+    if(!d.loads||typeof d.loads!=='object')d.loads={};
+    d.updatedAt=Date.now();
+  });
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
+  persistIndexedBackup();
+}
 
-function syncSelectorsFromMemory(){let p=state.program;if(!p)return;let lastLog=[...(state.logs||[])].reverse().find(l=>p.days.some(d=>d.name===l.day)&&p.weeks.includes(l.week));let mem=state.lastSession||(lastLog?{day:lastLog.day,week:lastLog.week}:null);let di=mem?p.days.findIndex(d=>d.name===mem.day):0;let wi=mem?p.weeks.indexOf(mem.week):0;document.getElementById('daySelect').innerHTML=p.days.map((d,i)=>'<option value="'+i+'">Workout '+esc(d.name)+'</option>').join('');document.getElementById('weekSelect').innerHTML=p.weeks.map((w,i)=>'<option value="'+i+'">'+esc(w)+'</option>').join('');document.getElementById('daySelect').value=String(Math.max(0,di));document.getElementById('weekSelect').value=String(Math.max(0,wi))}
+function toast(t){
+  let x=document.getElementById('toast');
+  x.textContent=t;
+  x.style.display='block';
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>x.style.display='none',2200);
+}
 
-function refresh(){renderSchedule();let p=state.program;document.getElementById('helloName').textContent=state.nick?', '+state.nick:'';let nickInput=document.getElementById('nickname');if(nickInput&&document.activeElement!==nickInput)nickInput.value=state.nick||'';document.getElementById('programLabel').textContent=p?p.name:'NESSUNA SCHEDA';document.getElementById('programMetaPill').textContent=p?p.weeks.length+' SETT. · '+p.days.length+' WORKOUT':'NESSUNA';document.getElementById('programInfo').textContent=p?p.days.length+' sedute ('+p.days.map(d=>d.name).join(', ')+') · '+p.weeks.length+' settimane · '+p.exercises.length+' esercizi':'Nessun file importato.';let completedLogs=(state.logs||[]).filter(isLogComplete);document.getElementById('totalSessions').textContent=completedLogs.length;document.getElementById('monthLabel').textContent=new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'});let lastLog=[...(state.logs||[])].reverse().find(l=>p&&p.days.some(d=>d.name===l.day)&&p.weeks.includes(l.week));let rem=state.lastSession||(lastLog?{day:lastLog.day,week:lastLog.week}:null);document.getElementById('homeTitle').textContent=p?(state.nick?'Avanti, '+state.nick+'.':'La costanza si costruisce una seduta alla volta.'):'Costruisci la tua costanza.';document.getElementById('nextText').textContent=p?(rem?'Ultimo allenamento: Workout '+rem.day+' · '+rem.week+'. Tocca per aprire la scheda.':'Scheda pronta. Apri Workout per iniziare.'):'Importa la tua programmazione per iniziare.';if(p){syncSelectorsFromMemory();let planned=p.days.map(d=>d.weekday).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),dates=new Set(completedLogs.map(l=>l.date)),streak=0,cursor=new Date();cursor.setHours(12,0,0,0);for(let n=0;n<370;n++){let wd=(cursor.getDay()+6)%7;if(planned.includes(wd)){if(dates.has(localDateKey(cursor)))streak++;else if(localDateKey(cursor)!==localDateKey(new Date()))break}cursor.setDate(cursor.getDate()-1)}document.getElementById('streak').textContent='🔥 '+streak}else{document.getElementById('streak').textContent='🔥 0';document.getElementById('daySelect').innerHTML='';document.getElementById('weekSelect').innerHTML=''}drawCalendar()}
+function isSetupDone(){
+  return !!(state.setupComplete||(state.nick&&state.program&&Array.isArray(state.logs)&&state.logs.length));
+}
 
-function renderSchedule(){let boxes=[document.getElementById('scheduleConfig'),document.getElementById('homeScheduleConfig')].filter(Boolean);if(!boxes.length)return;let p=state.program;if(!p){boxes.forEach(b=>b.innerHTML='<p class="fine">Carica prima una scheda Excel per assegnare i giorni della settimana.</p>');return}let opts=['Non assegnato','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];let html=p.days.map((d,i)=>'<div class="row"><b>Workout '+esc(d.name)+'</b><select class="field" style="max-width:170px" onchange="setWeekday('+i+',this.value)">'+opts.map((o,j)=>'<option value="'+(j-1)+'" '+((d.weekday===j-1)?'selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('');boxes.forEach(b=>b.innerHTML=html)}
-function setWeekday(i,v){if(!state.program||!state.program.days[i])return;state.program.days[i].weekday=v===''||Number(v)<0?null:Number(v);save();toast('Giorni di allenamento aggiornati')}
+function go(p){
+  if(p==='profile'&&isSetupDone()){go('home');return}
+  if(!isSetupDone()&&p!=='profile'){setupGate();return}
+  document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));
+  document.getElementById(p).classList.remove('hide');
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  if(p==='workout')renderWorkout();
+  if(p==='progress')renderProgress();
+  window.scrollTo(0,0);
+}
 
-function localDateKey(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function isLogComplete(log){
+  return Array.isArray(log?.sets)&&log.sets.length>0&&log.sets.every(s=>!!s.done);
+}
 
-function drawCalendar(){let p=state.program,box=document.getElementById('calendar');box.innerHTML='';let names=['L','M','M','G','V','S','D'];names.forEach(n=>box.insertAdjacentHTML('beforeend','<div class="fine" style="text-align:center">'+n+'</div>'));if(!p){box.insertAdjacentHTML('beforeend','<div class="empty" style="grid-column:1/-1">Importa una scheda per visualizzare il calendario.</div>');document.getElementById('calendarSummary').textContent='';return}let now=new Date(),today=localDateKey(now),y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),plannedMap=new Map();p.days.forEach(x=>{if(Number.isInteger(x.weekday)&&x.weekday>=0&&x.weekday<=6&&!plannedMap.has(x.weekday))plannedMap.set(x.weekday,x.name)});let planned=[...plannedMap.keys()],counts={done:0,incomplete:0,missed:0,upcoming:0};for(let i=0;i<first;i++)box.insertAdjacentHTML('beforeend','<div></div>');for(let n=1;n<=days;n++){let dt=new Date(y,m,n),wd=(dt.getDay()+6)%7,key=localDateKey(dt),isPlanned=planned.includes(wd),wName=plannedMap.get(wd)||'',cls='',mark='',title='';if(isPlanned){let logs=(state.logs||[]).filter(l=>l.date===key),hasComplete=logs.some(isLogComplete);if(hasComplete){cls='done';mark=' ✓';title='Workout '+wName+' completato';counts.done++}else if(logs.length>0){cls='incomplete';mark=' ◐';title='Workout '+wName+' parziale';counts.incomplete++}else if(key<today){cls='missed';mark=' ×';title='Workout '+wName+' non svolto';counts.missed++}else{cls='planned';mark=' ·';title='Previsto: Workout '+wName;counts.upcoming++}}else{title='Riposo'}if(key===today)cls+=(cls?' ':'')+'today';let hasLog=(state.logs||[]).some(l=>l.date===key);let dayHtml=hasLog?'<button type="button" class="day '+cls+' has-log" title="'+esc(title)+' · Tocca per dettagli" aria-label="'+n+' '+esc(title)+'" onclick="openDayDetails(\''+key+'\')">'+n+mark+'</button>':'<div class="day '+cls+'" title="'+esc(title)+'">'+n+mark+'</div>';box.insertAdjacentHTML('beforeend',dayHtml)}document.getElementById('calendarSummary').textContent=planned.length?counts.done+' completati · '+counts.incomplete+' parziali · '+counts.missed+' saltati · '+counts.upcoming+' in programma':'Assegna i giorni della settimana nel Box Programmazione per evidenziare i giorni previsti.'}
+function getSessionStatus(dayName,weekName){
+  let key=sessionKey(dayName,weekName);
+  let draft=(state.drafts||{})[key];
+  let logs=(state.logs||[]).filter(l=>l.day===dayName&&l.week===weekName);
+  let latest=logs.slice(-1)[0];
+  let all=latest?.sets||[];
+  let hasDraftProgress=Array.isArray(draft?.sets)&&draft.sets.some(s=>s.done);
+  let completed=all.length>0&&all.every(x=>x.done)&&!hasDraftProgress;
+  let partial=hasDraftProgress||(all.length>0&&all.some(x=>x.done)&&!completed);
+  if(completed)return 'Completato';
+  if(partial)return 'In corso';
+  return 'Da svolgere';
+}
 
-function logDetailsHtml(log){let sets=Array.isArray(log.sets)?log.sets:[],done=sets.filter(s=>s.done).length;return '<div class="sheet-log"><div class="sheet-log-title">Workout '+esc(log.day||'—')+' · '+esc(log.week||'')+'</div><div class="fine">'+(isLogComplete(log)?'✓ Completato':'◐ Parziale')+' · '+done+'/'+sets.length+' serie · '+esc(log.programName||'Programma')+'</div>'+sets.map(s=>'<div class="sheet-set">Serie '+esc(s.set)+' · '+esc(s.exercise)+' · '+esc(s.load||'—')+' kg · '+esc(s.reps||'—')+' rip. · '+(s.done?'✓':'○')+'</div>').join('')+'</div>'}
-function openDayDetails(date){let logs=(state.logs||[]).filter(l=>l.date===date);if(!logs.length)return;document.getElementById('dayModalTitle').textContent=new Date(date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('dayModalContent').innerHTML=logs.map(logDetailsHtml).join('');document.getElementById('dayModal').classList.remove('hide');document.body.style.overflow='hidden'}
-function closeDayDetails(){let modal=document.getElementById('dayModal');if(modal){modal.classList.add('hide');document.body.style.overflow=''}}
+function getRememberedSession(){
+  let p=state.program;
+  if(!p)return null;
+  if(state.lastSession&&p.days.some(d=>d.name===state.lastSession.day)&&p.weeks.includes(state.lastSession.week)){
+    return state.lastSession;
+  }
+  let lastLog=[...(state.logs||[])].reverse().find(l=>p.days.some(d=>d.name===l.day)&&p.weeks.includes(l.week));
+  if(lastLog)return {day:lastLog.day,week:lastLog.week};
+  return {day:p.days[0]?.name||'',week:p.weeks[0]||''};
+}
+
+function syncSelectorsFromMemory(){
+  let p=state.program;
+  if(!p)return;
+  let mem=getRememberedSession();
+  let di=mem?p.days.findIndex(d=>d.name===mem.day):0;
+  let wi=mem?p.weeks.indexOf(mem.week):0;
+  let activeWeek=p.weeks[Math.max(0,wi)]||p.weeks[0];
+
+  document.getElementById('daySelect').innerHTML=p.days.map((d,i)=>{
+    let status=getSessionStatus(d.name,activeWeek);
+    return '<option value="'+i+'">Workout '+esc(d.name)+' · '+esc(status)+'</option>';
+  }).join('');
+
+  document.getElementById('weekSelect').innerHTML=p.weeks.map((w,i)=>{
+    return '<option value="'+i+'">'+esc(w)+'</option>';
+  }).join('');
+
+  document.getElementById('daySelect').value=String(Math.max(0,di));
+  document.getElementById('weekSelect').value=String(Math.max(0,wi));
+}
+
+function refresh(){
+  renderSchedule();
+  let p=state.program;
+  document.getElementById('helloName').textContent=state.nick?', '+state.nick:'';
+  let nickInput=document.getElementById('nickname');
+  if(nickInput&&document.activeElement!==nickInput)nickInput.value=state.nick||'';
+
+  document.getElementById('programLabel').textContent=p?p.name:'NESSUNA SCHEDA';
+  document.getElementById('programMetaPill').textContent=p?p.weeks.length+' SETT. · '+p.days.length+' WORKOUT':'NESSUNA';
+  document.getElementById('programInfo').textContent=p
+    ?p.days.length+' sedute ('+p.days.map(d=>d.name).join(', ')+') · '+p.weeks.length+' settimane · '+p.exercises.length+' esercizi'
+    :'Nessun file importato.';
+
+  let completedLogs=(state.logs||[]).filter(isLogComplete);
+  document.getElementById('totalSessions').textContent=completedLogs.length;
+  document.getElementById('monthLabel').textContent=new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+
+  let rem=getRememberedSession();
+  document.getElementById('homeTitle').textContent=p
+    ?(state.nick?'Avanti, '+state.nick+'.':'La costanza si costruisce una seduta alla volta.')
+    :'Costruisci la tua costanza.';
+  document.getElementById('nextText').textContent=p
+    ?(rem&&rem.day?'Ultimo allenamento: Workout '+rem.day+' · '+rem.week+'. Tocca per aprire la scheda.':'Scheda pronta. Apri Workout per iniziare.')
+    :'Importa la tua programmazione per iniziare.';
+
+  if(p){
+    syncSelectorsFromMemory();
+    let planned=p.days.map(d=>d.weekday).filter(x=>Number.isInteger(x)&&x>=0&&x<=6);
+    let dates=new Set(completedLogs.map(l=>l.date));
+    let streak=0,cursor=new Date();
+    cursor.setHours(12,0,0,0);
+    for(let n=0;n<370;n++){
+      let wd=(cursor.getDay()+6)%7;
+      if(planned.includes(wd)){
+        if(dates.has(localDateKey(cursor)))streak++;
+        else if(localDateKey(cursor)!==localDateKey(new Date()))break;
+      }
+      cursor.setDate(cursor.getDate()-1);
+    }
+    document.getElementById('streak').textContent='🔥 '+streak;
+  }else{
+    document.getElementById('streak').textContent='🔥 0';
+    document.getElementById('daySelect').innerHTML='';
+    document.getElementById('weekSelect').innerHTML='';
+  }
+  drawCalendar();
+}
+
+function renderSchedule(){
+  let boxes=[document.getElementById('scheduleConfig'),document.getElementById('homeScheduleConfig')].filter(Boolean);
+  if(!boxes.length)return;
+  let p=state.program;
+  if(!p){
+    boxes.forEach(b=>b.innerHTML='<p class="fine">Carica prima una scheda Excel per assegnare i giorni della settimana.</p>');
+    return;
+  }
+  let opts=['Non assegnato','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  let html=p.days.map((d,i)=>
+    '<div class="row"><b>Workout '+esc(d.name)+'</b><select class="field" style="max-width:170px" onchange="setWeekday('+i+',this.value)">'+
+    opts.map((o,j)=>'<option value="'+(j-1)+'" '+((d.weekday===j-1)?'selected':'')+'>'+o+'</option>').join('')+
+    '</select></div>'
+  ).join('');
+  boxes.forEach(b=>b.innerHTML=html);
+}
+
+function setWeekday(i,v){
+  if(!state.program||!state.program.days[i])return;
+  state.program.days[i].weekday=v===''||Number(v)<0?null:Number(v);
+  save();
+  toast('Giorni di allenamento aggiornati');
+}
+
+function localDateKey(d){
+  let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+day;
+}
+
+function drawCalendar(){
+  let p=state.program,box=document.getElementById('calendar');
+  box.innerHTML='';
+  let names=['L','M','M','G','V','S','D'];
+  names.forEach(n=>box.insertAdjacentHTML('beforeend','<div class="fine" style="text-align:center">'+n+'</div>'));
+  if(!p){
+    box.insertAdjacentHTML('beforeend','<div class="empty" style="grid-column:1/-1">Importa una scheda per visualizzare il calendario.</div>');
+    document.getElementById('calendarSummary').textContent='';
+    return;
+  }
+  let now=new Date(),today=localDateKey(now),y=now.getFullYear(),m=now.getMonth();
+  let first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  let plannedMap=new Map();
+  p.days.forEach(x=>{
+    if(Number.isInteger(x.weekday)&&x.weekday>=0&&x.weekday<=6&&!plannedMap.has(x.weekday)){
+      plannedMap.set(x.weekday,x.name);
+    }
+  });
+  let planned=[...plannedMap.keys()],counts={done:0,incomplete:0,missed:0,upcoming:0};
+
+  for(let i=0;i<first;i++)box.insertAdjacentHTML('beforeend','<div></div>');
+  for(let n=1;n<=days;n++){
+    let dt=new Date(y,m,n),wd=(dt.getDay()+6)%7,key=localDateKey(dt);
+    let isPlanned=planned.includes(wd),wName=plannedMap.get(wd)||'',cls='',mark='',title='';
+    if(isPlanned){
+      let logs=(state.logs||[]).filter(l=>l.date===key),hasComplete=logs.some(isLogComplete);
+      if(hasComplete){cls='done';mark=' ✓';title='Workout '+wName+' completato';counts.done++}
+      else if(logs.length>0){cls='incomplete';mark=' ◐';title='Workout '+wName+' parziale';counts.incomplete++}
+      else if(key<today){cls='missed';mark=' ×';title='Workout '+wName+' non svolto';counts.missed++}
+      else{cls='planned';mark=' ·';title='Previsto: Workout '+wName;counts.upcoming++}
+    }else{
+      title='Riposo';
+    }
+    if(key===today)cls+=(cls?' ':'')+'today';
+    let hasLog=(state.logs||[]).some(l=>l.date===key);
+    let dayHtml=hasLog
+      ?'<button type="button" class="day '+cls+' has-log" title="'+esc(title)+' · Tocca per dettagli" aria-label="'+n+' '+esc(title)+'" onclick="openDayDetails(''+key+'')">'+n+mark+'</button>'
+      :'<div class="day '+cls+'" title="'+esc(title)+'">'+n+mark+'</div>';
+    box.insertAdjacentHTML('beforeend',dayHtml);
+  }
+  document.getElementById('calendarSummary').textContent=planned.length
+    ?counts.done+' completati · '+counts.incomplete+' parziali · '+counts.missed+' saltati · '+counts.upcoming+' in programma'
+    :'Assegna i giorni della settimana nel Box Programmazione per evidenziare i giorni previsti.';
+}
+
+function logDetailsHtml(log){
+  let sets=Array.isArray(log.sets)?log.sets:[],done=sets.filter(s=>s.done).length;
+  return '<div class="sheet-log"><div class="sheet-log-title">Workout '+esc(log.day||'—')+' · '+esc(log.week||'')+'</div>'+
+    '<div class="fine">'+(isLogComplete(log)?'✓ Completato':'◐ Parziale')+' · '+done+'/'+sets.length+' serie · '+esc(log.programName||'Programma')+'</div>'+
+    sets.map(s=>'<div class="sheet-set">Serie '+esc(s.set)+' · '+esc(s.exercise)+' · '+esc(s.load||'—')+' kg · '+esc(s.reps||'—')+' rip. · '+(s.done?'✓':'○')+'</div>').join('')+
+    '</div>';
+}
+
+function openDayDetails(date){
+  let logs=(state.logs||[]).filter(l=>l.date===date);
+  if(!logs.length)return;
+  document.getElementById('dayModalTitle').textContent=new Date(date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dayModalContent').innerHTML=logs.map(logDetailsHtml).join('');
+  document.getElementById('dayModal').classList.remove('hide');
+  document.body.style.overflow='hidden';
+}
+
+function closeDayDetails(){
+  let modal=document.getElementById('dayModal');
+  if(modal){modal.classList.add('hide');document.body.style.overflow=''}
+}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDayDetails()});
-(function(){let sheet=document.getElementById('daySheet'),startY=0;if(!sheet)return;sheet.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});sheet.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-startY>90)closeDayDetails()},{passive:true})})();
+(function(){
+  let sheet=document.getElementById('daySheet'),startY=0;
+  if(!sheet)return;
+  sheet.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
+  sheet.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-startY>90)closeDayDetails()},{passive:true});
+})();
 
-function importExcel(inputId='excelFile',statusId='importStatus'){let f=document.getElementById(inputId)?.files?.[0],s=document.getElementById(statusId);if(!f){if(s)s.textContent='Seleziona prima un file Excel.';return}if(!window.XLSX){if(s)s.textContent='Libreria Excel non disponibile: verifica la connessione e riprova.';return}let r=new FileReader();r.onload=e=>{try{let wb=XLSX.read(e.target.result,{type:'array'}),days=[],weeks=[],exercises=[];wb.SheetNames.forEach(sn=>{let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});let active=null;for(let i=0;i<rows.length;i++){let row=rows[i]||[],a=String(row[0]??'').replace(/\s+/g,' ').trim(),b=String(row[1]??'').trim();if(/^[A-Z0-9]{1,3}$/i.test(a)&&/^W\s*1$/i.test(String(row[3]??'').trim())){active={name:a.toUpperCase(),weekday:null};days.push(active);weeks=row.filter(v=>/^W\s*\d+$/i.test(String(v).trim())).map(v=>String(v).trim().toUpperCase());continue}if(!active||!a)continue;let prescriptions=[];for(let c=3;c<row.length;c+=2){let v=row[c];if(v!==null&&v!==undefined&&String(v).trim()!=='')prescriptions.push(String(v).trim())}if(!prescriptions.length)continue;let next=rows[i+1]||[],weights=[];for(let c=2;c<next.length;c+=2){let v=next[c];weights.push(v===null||v===undefined?'':String(v).trim())}while(weights.length<prescriptions.length)weights.push('');let name=a.replace(/\s+/g,' ').trim(),max=(name.match(/(\d+(?:[.,]\d+)?)\s*k\s*$/i)||[])[1]||'';exercises.push({day:active.name,name:name.replace(/\s+\d+(?:[.,]\d+)?\s*k\s*$/i,'').trim(),rest:b,prescriptions,weights,base:max})}});if(!days.length||!exercises.length)throw Error('Struttura non riconosciuta: controlla le intestazioni Workout e W1–W6.');let uniqueDays=[...new Map(days.map(d=>[d.name,d])).values()];let defaultWeekdays=[0,2,4,5];uniqueDays.forEach((d,idx)=>{if(uniqueDays.length<=4&&defaultWeekdays[idx]!==undefined)d.weekday=defaultWeekdays[idx]});state.program={name:f.name.replace(/\.xlsx?$/i,''),days:uniqueDays,weeks:weeks.length?weeks:['W1'],exercises,imported:new Date().toISOString()};state.drafts=state.drafts||{};save();if(s)s.textContent='Scheda importata: '+uniqueDays.length+' workout ('+uniqueDays.map(d=>d.name).join(', ')+'), '+state.program.weeks.length+' settimane, '+exercises.length+' esercizi.';toast('Scheda importata')}catch(err){if(s)s.textContent='Errore importazione: '+err.message}};r.readAsArrayBuffer(f)}
+function importExcel(inputId='excelFile',statusId='importStatus'){
+  let f=document.getElementById(inputId)?.files?.[0],s=document.getElementById(statusId);
+  if(!f){if(s)s.textContent='Seleziona prima un file Excel.';return}
+  if(!window.XLSX){if(s)s.textContent='Libreria Excel non disponibile: verifica la connessione e riprova.';return}
+  let r=new FileReader();
+  r.onload=e=>{
+    try{
+      let wb=XLSX.read(e.target.result,{type:'array'}),days=[],weeks=[],exercises=[];
+      wb.SheetNames.forEach(sn=>{
+        let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
+        let active=null;
+        for(let i=0;i<rows.length;i++){
+          let row=rows[i]||[],a=String(row[0]??'').replace(/\s+/g,' ').trim(),b=String(row[1]??'').trim();
+          if(/^[A-Z0-9]{1,3}$/i.test(a)&&/^W\s*1$/i.test(String(row[3]??'').trim())){
+            active={name:a.toUpperCase(),weekday:null};
+            days.push(active);
+            weeks=row.filter(v=>/^W\s*\d+$/i.test(String(v).trim())).map(v=>String(v).trim().toUpperCase());
+            continue;
+          }
+          if(!active||!a)continue;
+          let prescriptions=[];
+          for(let c=3;c<row.length;c+=2){
+            let v=row[c];
+            if(v!==null&&v!==undefined&&String(v).trim()!=='')prescriptions.push(String(v).trim());
+          }
+          if(!prescriptions.length)continue;
+          let next=rows[i+1]||[],weights=[];
+          for(let c=2;c<next.length;c+=2){
+            let v=next[c];
+            weights.push(v===null||v===undefined?'':String(v).trim());
+          }
+          while(weights.length<prescriptions.length)weights.push('');
+          let name=a.replace(/\s+/g,' ').trim(),max=(name.match(/(\d+(?:[.,]\d+)?)\s*k\s*$/i)||[])[1]||'';
+          exercises.push({
+            day:active.name,
+            name:name.replace(/\s+\d+(?:[.,]\d+)?\s*k\s*$/i,'').trim(),
+            rest:b,
+            prescriptions,
+            weights,
+            base:max
+          });
+        }
+      });
+      if(!days.length||!exercises.length)throw Error('Struttura non riconosciuta: controlla le intestazioni Workout e W1–W6.');
+      let uniqueDays=[...new Map(days.map(d=>[d.name,d])).values()];
+      let defaultWeekdays=[0,2,4,5];
+      uniqueDays.forEach((d,idx)=>{
+        if(uniqueDays.length<=4&&defaultWeekdays[idx]!==undefined)d.weekday=defaultWeekdays[idx];
+      });
+      state.program={
+        name:f.name.replace(/\.xlsx?$/i,''),
+        days:uniqueDays,
+        weeks:weeks.length?weeks:['W1'],
+        exercises,
+        imported:new Date().toISOString()
+      };
+      state.drafts=state.drafts||{};
+      save();
+      if(s)s.textContent='Scheda importata: '+uniqueDays.length+' workout ('+uniqueDays.map(d=>d.name).join(', ')+'), '+state.program.weeks.length+' settimane, '+exercises.length+' esercizi.';
+      toast('Scheda importata');
+    }catch(err){
+      if(s)s.textContent='Errore importazione: '+err.message;
+    }
+  };
+  r.readAsArrayBuffer(f);
+}
 
 function sessionKey(day,week){return week+'_'+day}
-function prescriptionInfo(raw){let text=String(raw??'').replace(/\s*\(\s*\d+(?:[.,]\d+)?\s*%\s*\)/g,'').trim(),m=text.match(/^(?:pir\s*)?(\d+)\s*x\s*(.+)$/i);if(!m)return{sets:1,reps:text||'—',volume:text||'—'};return{sets:Math.min(Number(m[1])||1,30),reps:m[2].trim(),volume:m[1]+' × '+m[2].trim()}}
 
-function onSessionSelectorChange(){let p=state.program;if(!p)return;let wi=+document.getElementById('weekSelect').value||0,di=+document.getElementById('daySelect').value||0;let week=p.weeks[wi]||p.weeks[0],day=p.days[di]?.name||p.days[0].name;state.lastSession={day,week};saveDraft();renderWorkout()}
+function prescriptionInfo(raw){
+  let text=String(raw??'').replace(/\s*\(\s*\d+(?:[.,]\d+)?\s*%\s*\)/g,'').trim();
+  let m=text.match(/^(?:pir\s*)?(\d+)\s*x\s*(.+)$/i);
+  if(!m)return {sets:1,reps:text||'—',volume:text||'—'};
+  return {sets:Math.min(Number(m[1])||1,30),reps:m[2].trim(),volume:m[1]+' × '+m[2].trim()};
+}
 
-function renderWorkout(){let p=state.program,box=document.getElementById('exerciseList'),overview=document.getElementById('workoutOverview');if(!p){box.innerHTML='<div class="empty">Nessuna scheda caricata.</div>';overview.innerHTML='';return}let wi=+document.getElementById('weekSelect').value||0,week=p.weeks[wi]||p.weeks[0],day=p.days[+document.getElementById('daySelect').value||0]?.name||p.days[0].name;let lastLog=[...(state.logs||[])].reverse().find(l=>p.days.some(d=>d.name===l.day)&&p.weeks.includes(l.week));let rem=state.lastSession||(lastLog?{day:lastLog.day,week:lastLog.week}:null);overview.innerHTML='<div class="row"><b>WORKOUT '+esc(day)+' · '+esc(week)+'</b><span class="pill">'+(rem?'ULTIMO: W'+esc(rem.day)+' · '+esc(rem.week):'NUOVA SESSIONE')+'</span></div><div class="grid" style="margin-top:10px">'+p.days.map(d=>{let key=sessionKey(d.name,week),logs=(state.logs||[]).filter(l=>l.day===d.name&&l.week===week),draft=(state.drafts||{})[key],latest=logs.slice(-1)[0],all=latest?.sets||[],completed=all.length>0&&all.every(x=>x.done)&&!(draft?.sets?.length),partial=!!draft?.sets?.length||all.some(x=>x.done),status=completed?'✓ COMPLETATO':partial?'◐ IN CORSO':'○ DA SVOLGERE';return '<button class="btn secondary" style="margin:0;text-align:left" onclick="selectSession(\''+esc(d.name)+'\',\''+esc(week)+'\')"><b>Workout '+esc(d.name)+'</b><br><small>'+status+'</small></button>'}).join('')+'</div>';current=p.exercises.filter(x=>x.day===day);let key=sessionKey(day,week),draft=(state.drafts||{})[key]||{sets:[],loads:{}},previous=(state.logs||[]).filter(l=>l.day===day&&l.week===week).slice(-1)[0];box.innerHTML='<div class="workout-heading"><strong>ULTIMA VERSIONE PROGRAMMAZIONE</strong><span>Workout '+esc(day)+' · '+esc(week)+'</span><small class="muted">Atleta: '+esc(state.nick||'Atleta')+'</small></div>'+current.map(x=>{let raw=x.prescriptions[wi]||x.prescriptions[0]||'—',info=prescriptionInfo(raw),count=info.sets,target=info.reps,load=x.weights[wi]||'';if(!load)for(let k=wi-1;k>=0;k--)if(x.weights[k]){load=x.weights[k];break}let prior=previous?.sets?.filter(z=>z.exercise===x.name)||[],saved=draft.sets.filter(z=>z.exercise===x.name),exerciseLoad=draft.loads?.[x.name]??prior[0]?.load??load;return '<div class="exercise"><div class="exercise-title">'+esc(x.name)+'</div><div class="prescription">'+'<b>'+esc(info.volume)+'</b> · recupero '+esc(x.rest||'—')+'</div>'+(x.base?'<div class="fine">MASSIMALE IN SCHEDA: '+esc(x.base)+' kg</div>':'')+'<label class="fine">CARICO (KG)</label><input class="field" type="number" step="0.5" style="max-width:130px" value="'+esc(exerciseLoad)+'" onchange="setExerciseLoad(\''+key+'\',\''+esc(x.name)+'\',this.value)">'+Array.from({length:count},(_,j)=>{let draftEntry=saved.find(z=>z.set===j+1),d=draftEntry||prior[j]||{},r=(d.reps===undefined||d.reps===null||d.reps==='')?target:d.reps;return '<div class="setrow '+(d.done?'done':'')+'" style="display:grid;grid-template-columns:1fr auto;gap:8px"><span class="set-target">Serie '+(j+1)+'</span><div class="rep-control"><button type="button" class="rep-adjust" data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'" data-d="-1">−</button><span class="rep-value">'+esc(r)+'</span><button type="button" class="rep-adjust" data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'" data-d="1">+</button></div><label style="grid-column:1/-1"><input type="checkbox" '+((draftEntry&&draftEntry.done)||(previous?.date===localDateKey(new Date())&&!draftEntry&&d.done)?'checked':'')+' onchange="setDone(\''+key+'\',\''+esc(x.name)+'\','+j+',this.checked)"> Serie completata</label></div>'}).join('')+'</div>'}).join('')+'<p class="workout-note">Esercizi sincronizzati con la versione corrente della scheda.</p>'}
+function onSessionSelectorChange(){
+  let p=state.program;
+  if(!p)return;
+  let wi=+document.getElementById('weekSelect').value||0;
+  let di=+document.getElementById('daySelect').value||0;
+  let week=p.weeks[wi]||p.weeks[0];
+  let day=p.days[di]?.name||p.days[0].name;
+  state.lastSession={day,week};
+  saveDraft();
+  renderWorkout();
+}
 
-function selectSession(day,week){let p=state.program;state.lastSession={day,week};saveDraft();document.getElementById('daySelect').value=String(Math.max(0,p.days.findIndex(d=>d.name===day)));document.getElementById('weekSelect').value=String(Math.max(0,p.weeks.indexOf(week)));renderWorkout()}
-function prescribedReps(exercise){let wi=Number(document.getElementById('weekSelect')?.value||0),item=(state.program?.exercises||[]).find(x=>x.name===exercise),raw=item?.prescriptions?.[wi]||item?.prescriptions?.[0]||'';return prescriptionInfo(raw).reps}
-function draftSet(key,exercise,j){state.drafts=state.drafts||{};state.drafts[key]=state.drafts[key]||{sets:[],loads:{}};state.drafts[key].sets=Array.isArray(state.drafts[key].sets)?state.drafts[key].sets:[];let a=state.drafts[key].sets,i=a.findIndex(z=>z.exercise===exercise&&z.set===j+1);if(i<0){a.push({exercise,set:j+1,reps:prescribedReps(exercise),done:false});i=a.length-1}if(a[i].reps===''||a[i].reps===null||a[i].reps===undefined)a[i].reps=prescribedReps(exercise);return a[i]}
-function setExerciseLoad(key,exercise,value){state.drafts=state.drafts||{};state.drafts[key]=state.drafts[key]||{sets:[],loads:{}};state.drafts[key].loads=state.drafts[key].loads||{};state.drafts[key].loads[exercise]=value;saveDraft()}
-document.addEventListener('click',e=>{let b=e.target.closest('.rep-adjust');if(!b)return;let d=draftSet(b.dataset.key,b.dataset.ex,Number(b.dataset.j)),raw=String(d.reps??prescribedReps(b.dataset.ex)??'0'),m=raw.match(/^(\d+)(.*)$/);if(m)d.reps=String(Math.max(0,Number(m[1])+Number(b.dataset.d)))+m[2];else if(raw==='M'||raw==='m')d.reps=String(Math.max(0,Number(b.dataset.d)));saveDraft();renderWorkout()});
-function setDone(key,exercise,j,done){let d=draftSet(key,exercise,j);d.done=done;saveDraft();renderWorkout()}
+function renderWorkout(){
+  let p=state.program,box=document.getElementById('exerciseList');
+  if(!p){
+    box.innerHTML='<div class="empty">Importa un file Excel per visualizzare gli esercizi.</div>';
+    return;
+  }
+  let wi=+document.getElementById('weekSelect').value||0;
+  let di=+document.getElementById('daySelect').value||0;
+  let week=p.weeks[wi]||p.weeks[0];
+  let day=p.days[di]?.name||p.days[0].name;
 
-function finishWorkout(){if(!state.program){toast('Importa prima una scheda');return}let wi=+document.getElementById('weekSelect').value||0,day=state.program.days[+document.getElementById('daySelect').value||0].name,week=state.program.weeks[wi],key=sessionKey(day,week),draft=(state.drafts||{})[key]||{sets:[],loads:{}},sets=[];current.forEach(ex=>{let raw=ex.prescriptions[wi]||ex.prescriptions[0]||'',info=prescriptionInfo(raw),count=info.sets,target=info.reps,load=ex.weights[wi]||'';if(!load)for(let k=wi-1;k>=0;k--)if(ex.weights[k]){load=ex.weights[k];break}load=draft.loads?.[ex.name]??load;for(let j=0;j<count;j++){let d=draft.sets.find(z=>z.exercise===ex.name&&z.set===j+1)||{};sets.push({exercise:ex.name,set:j+1,load,reps:(d.reps===undefined||d.reps===null||d.reps==='')?target:d.reps,done:!!d.done})}});if(!sets.some(x=>x.done)){toast('Spunta almeno una serie completata');return}let completed=sets.length>0&&sets.every(x=>x.done);state.logs=Array.isArray(state.logs)?state.logs:[];let today=localDateKey(new Date()),existing=-1;for(let i=state.logs.length-1;i>=0;i--)if(state.logs[i].date===today&&state.logs[i].day===day&&state.logs[i].week===week){existing=i;break}let entry={id:existing>=0?state.logs[existing].id:'session-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),date:today,day,week,programName:state.program.name,programSnapshot:JSON.parse(JSON.stringify(state.program)),completed,sets};if(existing>=0)state.logs[existing]=entry;else state.logs.push(entry);state.lastSession={day,week};if(completed)delete state.drafts?.[key];else if(state.drafts?.[key])state.drafts[key].updatedAt=Date.now();save();toast(completed?'Allenamento salvato e ricordato!':'Seduta parziale salvata.')}
+  document.getElementById('daySelect').innerHTML=p.days.map((d,i)=>{
+    let status=getSessionStatus(d.name,week);
+    return '<option value="'+i+'"'+(i===di?' selected':'')+'>Workout '+esc(d.name)+' · '+esc(status)+'</option>';
+  }).join('');
 
-function renderProgress(){let logs=Array.isArray(state.logs)?state.logs:[];document.getElementById('pSessions').textContent=logs.filter(isLogComplete).length;document.getElementById('pSets').textContent=logs.reduce((a,l)=>a+(Array.isArray(l.sets)?l.sets.filter(s=>s.done).length:0),0);document.getElementById('history').innerHTML=logs.length?[...logs].reverse().map(l=>{let sets=Array.isArray(l.sets)?l.sets:[],done=sets.filter(s=>s.done).length;return '<div class="history-card"><div class="history-date">'+esc(l.date)+' · Workout '+esc(l.day)+' · '+esc(l.week)+'</div><div class="history-meta">'+(isLogComplete(l)?'✓ Completato':'◐ Parziale')+' · '+done+'/'+sets.length+' serie completate · '+esc(l.programName||'Programma')+'</div>'+sets.map(s=>'<div class="sheet-set">Serie '+esc(s.set)+' · '+esc(s.exercise)+' · '+esc(s.load||'—')+' kg · '+esc(s.reps||'—')+' rip. · '+(s.done?'✓ completata':'non completata')+'</div>').join('')+'</div>'}).join(''):'Ancora nessuna seduta registrata.';let all=logs.flatMap(l=>(Array.isArray(l.sets)?l.sets:[]).filter(s=>s.load).map(s=>({name:s.name||s.exercise,load:s.load,reps:s.reps,date:l.date})));document.getElementById('loads').innerHTML=all.length?all.slice(-30).reverse().map(x=>'<div style="padding:6px 0">'+esc(x.name)+' · <b>'+esc(x.load)+' kg</b> · '+esc(x.reps||'—')+' rip. <span class="muted">('+esc(x.date)+')</span></div>').join(''):'I carichi compariranno dopo le prime sedute.'}
+  current=p.exercises.filter(x=>x.day===day);
+  let key=sessionKey(day,week);
+  let draft=(state.drafts||{})[key]||{sets:[],loads:{}};
+  let previous=(state.logs||[]).filter(l=>l.day===day&&l.week===week).slice(-1)[0];
+  let statusText=getSessionStatus(day,week);
 
-function backup(){let payload={app:'ROBE FIT',schemaVersion:2,exportedAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='robefit-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Backup esportato')}
+  box.innerHTML='<div class="workout-heading"><strong>STATO SEDUTA · '+esc(statusText.toUpperCase())+'</strong><span>Workout '+esc(day)+' · '+esc(week)+'</span><small class="muted">Atleta: '+esc(state.nick||'Atleta')+'</small></div>'+
+  current.map(x=>{
+    let raw=x.prescriptions[wi]||x.prescriptions[0]||'—';
+    let info=prescriptionInfo(raw),count=info.sets,target=info.reps;
+    let load=x.weights[wi]||'';
+    if(!load)for(let k=wi-1;k>=0;k--)if(x.weights[k]){load=x.weights[k];break}
+    let prior=previous?.sets?.filter(z=>z.exercise===x.name)||[];
+    let saved=draft.sets.filter(z=>z.exercise===x.name);
+    let exerciseLoad=draft.loads?.[x.name]??prior[0]?.load??load;
 
-function restoreBackup(e){let f=e.target.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let payload=JSON.parse(r.result),x=payload?.state||payload;if(!x||typeof x!=='object'||!Array.isArray(x.logs)||!x.program||!Array.isArray(x.program.days)||!Array.isArray(x.program.weeks)||!Array.isArray(x.program.exercises)||typeof x.nick!=='string')throw Error('Backup non valido');state={...defaultState(),...x,drafts:x.drafts&&typeof x.drafts==='object'?x.drafts:{},setupComplete:true};save();document.querySelector('.nav').classList.remove('hide');go('home');toast('Backup ripristinato con successo')}catch{toast('File di backup non valido o incompleto')}finally{e.target.value=''}};r.readAsText(f)}
+    return '<div class="exercise"><div class="exercise-title">'+esc(x.name)+'</div>'+
+      '<div class="prescription"><b>'+esc(info.volume)+'</b> · recupero '+esc(x.rest||'—')+'</div>'+
+      (x.base?'<div class="fine">MASSIMALE IN SCHEDA: '+esc(x.base)+' kg</div>':'')+
+      '<label class="fine">CARICO (KG)</label>'+
+      '<input class="field" type="number" step="0.5" style="max-width:130px" value="'+esc(exerciseLoad)+'" onchange="setExerciseLoad(''+key+'',''+esc(x.name)+'',this.value)">'+
+      Array.from({length:count},(_,j)=>{
+        let draftEntry=saved.find(z=>z.set===j+1);
+        let d=draftEntry||prior[j]||{};
+        let r=(d.reps===undefined||d.reps===null||d.reps==='')?target:d.reps;
+        let isChecked=(draftEntry&&draftEntry.done)||(previous?.date===localDateKey(new Date())&&!draftEntry&&d.done);
+        return '<div class="setrow '+(isChecked?'done':'')+'" style="display:grid;grid-template-columns:1fr auto;gap:8px">'+
+          '<span class="set-target">Serie '+(j+1)+'</span>'+
+          '<div class="rep-control">'+
+            '<button type="button" class="rep-adjust" data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'" data-d="-1">−</button>'+
+            '<span class="rep-value">'+esc(r)+'</span>'+
+            '<button type="button" class="rep-adjust" data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'" data-d="1">+</button>'+
+          '</div>'+
+          '<label style="grid-column:1/-1"><input type="checkbox" '+(isChecked?'checked':'')+' onchange="setDone(''+key+'',''+esc(x.name)+'','+j+',this.checked)"> Serie completata</label>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }).join('')+
+  '<p class="workout-note">Esercizi sincronizzati con la versione corrente della scheda.</p>';
+}
 
-function completeSetup(){let nickVal=(document.getElementById('nickname')?.value||'').trim()||state.nick;if(nickVal)state.nick=nickVal;if(!state.nick){toast('Inserisci il tuo nome o ripristina un backup');return}if(!state.program||!Array.isArray(state.program.days)||!state.program.days.length){toast('Carica la scheda Excel o ripristina un backup');return}state.setupComplete=true;save();document.querySelector('.nav').classList.remove('hide');go('home');toast('Benvenuto in ROBE FIT!')}
+function prescribedReps(exercise){
+  let wi=Number(document.getElementById('weekSelect')?.value||0);
+  let item=(state.program?.exercises||[]).find(x=>x.name===exercise);
+  let raw=item?.prescriptions?.[wi]||item?.prescriptions?.[0]||'';
+  return prescriptionInfo(raw).reps;
+}
 
-function setupGate(){if(isSetupDone()){state.setupComplete=true;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}document.querySelector('.nav').classList.remove('hide');document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));document.getElementById('home').classList.remove('hide');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page==='home'));return}document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));document.getElementById('profile').classList.remove('hide');document.querySelector('.nav').classList.add('hide')}
+function draftSet(key,exercise,j){
+  state.drafts=state.drafts||{};
+  state.drafts[key]=state.drafts[key]||{sets:[],loads:{}};
+  state.drafts[key].sets=Array.isArray(state.drafts[key].sets)?state.drafts[key].sets:[];
+  let a=state.drafts[key].sets,i=a.findIndex(z=>z.exercise===exercise&&z.set===j+1);
+  if(i<0){
+    a.push({exercise,set:j+1,reps:prescribedReps(exercise),done:false});
+    i=a.length-1;
+  }
+  if(a[i].reps===''||a[i].reps===null||a[i].reps===undefined)a[i].reps=prescribedReps(exercise);
+  return a[i];
+}
 
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setExerciseLoad(key,exercise,value){
+  state.drafts=state.drafts||{};
+  state.drafts[key]=state.drafts[key]||{sets:[],loads:{}};
+  state.drafts[key].loads=state.drafts[key].loads||{};
+  state.drafts[key].loads[exercise]=value;
+  saveDraft();
+}
+
+document.addEventListener('click',e=>{
+  let b=e.target.closest('.rep-adjust');
+  if(!b)return;
+  let d=draftSet(b.dataset.key,b.dataset.ex,Number(b.dataset.j));
+  let raw=String(d.reps??prescribedReps(b.dataset.ex)??'0');
+  let m=raw.match(/^(\d+)(.*)$/);
+  if(m)d.reps=String(Math.max(0,Number(m[1])+Number(b.dataset.d)))+m[2];
+  else if(raw==='M'||raw==='m')d.reps=String(Math.max(0,Number(b.dataset.d)));
+  saveDraft();
+  renderWorkout();
+});
+
+function setDone(key,exercise,j,done){
+  let d=draftSet(key,exercise,j);
+  d.done=done;
+  saveDraft();
+  renderWorkout();
+}
+
+function finishWorkout(){
+  if(!state.program){toast('Importa prima una scheda');return}
+  let wi=+document.getElementById('weekSelect').value||0;
+  let day=state.program.days[+document.getElementById('daySelect').value||0].name;
+  let week=state.program.weeks[wi];
+  let key=sessionKey(day,week);
+  let draft=(state.drafts||{})[key]||{sets:[],loads:{}};
+  let sets=[];
+
+  current.forEach(ex=>{
+    let raw=ex.prescriptions[wi]||ex.prescriptions[0]||'';
+    let info=prescriptionInfo(raw),count=info.sets,target=info.reps;
+    let load=ex.weights[wi]||'';
+    if(!load)for(let k=wi-1;k>=0;k--)if(ex.weights[k]){load=ex.weights[k];break}
+    load=draft.loads?.[ex.name]??load;
+    for(let j=0;j<count;j++){
+      let d=draft.sets.find(z=>z.exercise===ex.name&&z.set===j+1)||{};
+      sets.push({
+        exercise:ex.name,
+        set:j+1,
+        load,
+        reps:(d.reps===undefined||d.reps===null||d.reps==='')?target:d.reps,
+        done:!!d.done
+      });
+    }
+  });
+
+  if(!sets.some(x=>x.done)){toast('Spunta almeno una serie completata');return}
+  let completed=sets.length>0&&sets.every(x=>x.done);
+  state.logs=Array.isArray(state.logs)?state.logs:[];
+  let today=localDateKey(new Date()),existing=-1;
+  for(let i=state.logs.length-1;i>=0;i--){
+    if(state.logs[i].date===today&&state.logs[i].day===day&&state.logs[i].week===week){
+      existing=i;
+      break;
+    }
+  }
+  let entry={
+    id:existing>=0?state.logs[existing].id:'session-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
+    date:today,
+    day,
+    week,
+    programName:state.program.name,
+    programSnapshot:JSON.parse(JSON.stringify(state.program)),
+    completed,
+    sets
+  };
+  if(existing>=0)state.logs[existing]=entry;
+  else state.logs.push(entry);
+
+  state.lastSession={day,week};
+  if(completed)delete state.drafts?.[key];
+  else if(state.drafts?.[key])state.drafts[key].updatedAt=Date.now();
+  save();
+  toast(completed?'Allenamento completato e salvato!':'Seduta parziale salvata.');
+}
+
+function renderProgress(){
+  let logs=Array.isArray(state.logs)?state.logs:[];
+  document.getElementById('pSessions').textContent=logs.filter(isLogComplete).length;
+
+  document.getElementById('history').innerHTML=logs.length
+    ?[...logs].reverse().map(l=>{
+      let sets=Array.isArray(l.sets)?l.sets:[],done=sets.filter(s=>s.done).length;
+      return '<div class="history-card">'+
+        '<div class="history-date">'+esc(l.date)+' · Workout '+esc(l.day)+' · '+esc(l.week)+'</div>'+
+        '<div class="history-meta">'+(isLogComplete(l)?'✓ Completato':'◐ In corso')+' · '+done+'/'+sets.length+' serie completate · '+esc(l.programName||'Programma')+'</div>'+
+        sets.map(s=>'<div class="sheet-set">Serie '+esc(s.set)+' · '+esc(s.exercise)+' · '+esc(s.load||'—')+' kg · '+esc(s.reps||'—')+' rip. · '+(s.done?'✓ completata':'non completata')+'</div>').join('')+
+      '</div>';
+    }).join('')
+    :'Ancora nessuna seduta registrata.';
+
+  let all=logs.flatMap(l=>(Array.isArray(l.sets)?l.sets:[]).filter(s=>s.load).map(s=>({
+    name:s.name||s.exercise,
+    load:s.load,
+    reps:s.reps,
+    date:l.date
+  })));
+  document.getElementById('loads').innerHTML=all.length
+    ?all.slice(-30).reverse().map(x=>'<div style="padding:6px 0">'+esc(x.name)+' · <b>'+esc(x.load)+' kg</b> · '+esc(x.reps||'—')+' rip. <span class="muted">('+esc(x.date)+')</span></div>').join('')
+    :'I carichi compariranno dopo le prime sedute.';
+}
+
+function backup(){
+  let payload={
+    app:'ROBE FIT',
+    schemaVersion:2,
+    exportedAt:new Date().toISOString(),
+    state:JSON.parse(JSON.stringify(state))
+  };
+  let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  let a=document.createElement('a'),url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='robefit-backup.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('Backup esportato');
+}
+
+function restoreBackup(e){
+  let f=e.target.files?.[0];
+  if(!f)return;
+  let r=new FileReader();
+  r.onload=()=>{
+    try{
+      let payload=JSON.parse(r.result),x=payload?.state||payload;
+      if(!x||typeof x!=='object'||!Array.isArray(x.logs)||!x.program||!Array.isArray(x.program.days)||!Array.isArray(x.program.weeks)||!Array.isArray(x.program.exercises)||typeof x.nick!=='string'){
+        throw Error('Backup non valido');
+      }
+      state={
+        ...defaultState(),
+        ...x,
+        drafts:x.drafts&&typeof x.drafts==='object'?x.drafts:{},
+        setupComplete:true
+      };
+      save();
+      document.querySelector('.nav').classList.remove('hide');
+      go('home');
+      toast('Backup ripristinato con successo');
+    }catch{
+      toast('File di backup non valido o incompleto');
+    }finally{
+      e.target.value='';
+    }
+  };
+  r.readAsText(f);
+}
+
+function completeSetup(){
+  let nickVal=(document.getElementById('nickname')?.value||'').trim()||state.nick;
+  if(nickVal)state.nick=nickVal;
+  if(!state.nick){toast('Inserisci il tuo nome o ripristina un backup');return}
+  if(!state.program||!Array.isArray(state.program.days)||!state.program.days.length){toast('Carica la scheda Excel o ripristina un backup');return}
+  state.setupComplete=true;
+  save();
+  document.querySelector('.nav').classList.remove('hide');
+  go('home');
+  toast('Benvenuto in ROBE FIT!');
+}
+
+function setupGate(){
+  if(isSetupDone()){
+    state.setupComplete=true;
+    try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
+    document.querySelector('.nav').classList.remove('hide');
+    document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));
+    document.getElementById('home').classList.remove('hide');
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page==='home'));
+    return;
+  }
+  document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));
+  document.getElementById('profile').classList.remove('hide');
+  document.querySelector('.nav').classList.add('hide');
+}
+
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 const PRODUCTS=[
-{cat:'ATTREZZATURA',name:'Set fitness workout',description:'Attrezzatura essenziale per allenarti anche a casa.',url:'https://amzn.to/3fn3eKp',img:'https://robefit.wordpress.com/wp-content/uploads/2020/11/744c9dbe-48d1-4bb8-a980-8f210b4aff81.jpeg'},
-{cat:'ABBIGLIAMENTO',name:'Pantaloncini Legea sport',description:'Pantaloncini sportivi in poliestere, con logo ricamato e vestibilità confortevole.',url:'https://amzn.to/3ec2KpL',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/pantaloncini-legea.jpg'},
-{cat:'ATTREZZATURA',name:'Set manubri completo (25 kg)',description:'Set di pesi per costruire una piccola palestra in casa, con carichi fino a 25 kg per manubrio.',url:'https://link.amazon/B019aNabk',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/51oadux5xl._ac_sy300_sx300_ql70_ml2_.jpg'},
-{cat:'ACCESSORI',name:'Borsone PUMA',description:'Borsa sportiva con tracolla imbottita e manici; dimensioni 51 × 27 × 27 cm.',url:'https://amzn.to/3kfCblO',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/borsone-donna-puma.jpg'},
-{cat:'ACCESSORI',name:'Bendaggi Leone',description:'Bendaggi per proteggere mani e polsi durante l’attività sportiva.',url:'https://amzn.to/3658OhM',img:'https://robefit.wordpress.com/wp-content/uploads/2020/09/img_1322.jpg'},
-{cat:'ABBIGLIAMENTO',name:'Adidas leggings',description:'Essentials Linear da donna: leggings comodi per le attività quotidiane e la palestra.',url:'https://amzn.to/2GBKGZk',img:'https://robefit.wordpress.com/wp-content/uploads/2020/09/pant-1.jpg'},
-{cat:'ATTREZZATURA',name:'HOMCOM Stazione Fitness Multifunzione',description:'Palestra multifunzione in acciaio con pacco pesi da 45 kg e dimensioni 148 × 108 × 207 cm.',url:'https://www.amazon.it/dp/B09K6LT9YL?tag=robepi303-21',img:'https://robefit.wordpress.com/wp-content/uploads/2026/12/homcom-stazione-fitness-a91-132.jpg'},
-{cat:'AUDIO',name:'Cuffie Redmi Buds 8',description:'Auricolari wireless con cancellazione attiva del rumore e autonomia generosa.',url:'https://link.amazon/B05Cuv00V',img:'https://robefit.wordpress.com/wp-content/uploads/2026/10/61dcbxndrxl._ac_sl1500_.jpg'}
+  {cat:'ATTREZZATURA',name:'Set fitness workout',description:'Attrezzatura essenziale per allenarti anche a casa.',url:'https://amzn.to/3fn3eKp',img:'https://robefit.wordpress.com/wp-content/uploads/2020/11/744c9dbe-48d1-4bb8-a980-8f210b4aff81.jpeg'},
+  {cat:'ABBIGLIAMENTO',name:'Pantaloncini Legea sport',description:'Pantaloncini sportivi in poliestere, con logo ricamato e vestibilità confortevole.',url:'https://amzn.to/3ec2KpL',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/pantaloncini-legea.jpg'},
+  {cat:'ATTREZZATURA',name:'Set manubri completo (25 kg)',description:'Set di pesi per costruire una piccola palestra in casa, con carichi fino a 25 kg per manubrio.',url:'https://link.amazon/B019aNabk',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/51oadux5xl._ac_sy300_sx300_ql70_ml2_.jpg'},
+  {cat:'ACCESSORI',name:'Borsone PUMA',description:'Borsa sportiva con tracolla imbottita e manici; dimensioni 51 × 27 × 27 cm.',url:'https://amzn.to/3kfCblO',img:'https://robefit.wordpress.com/wp-content/uploads/2020/10/borsone-donna-puma.jpg'},
+  {cat:'ACCESSORI',name:'Bendaggi Leone',description:'Bendaggi per proteggere mani e polsi durante l’attività sportiva.',url:'https://amzn.to/3658OhM',img:'https://robefit.wordpress.com/wp-content/uploads/2020/09/img_1322.jpg'},
+  {cat:'ABBIGLIAMENTO',name:'Adidas leggings',description:'Essentials Linear da donna: leggings comodi per le attività quotidiane e la palestra.',url:'https://amzn.to/2GBKGZk',img:'https://robefit.wordpress.com/wp-content/uploads/2020/09/pant-1.jpg'},
+  {cat:'ATTREZZATURA',name:'HOMCOM Stazione Fitness Multifunzione',description:'Palestra multifunzione in acciaio con pacco pesi da 45 kg e dimensioni 148 × 108 × 207 cm.',url:'https://www.amazon.it/dp/B09K6LT9YL?tag=robepi303-21',img:'https://robefit.wordpress.com/wp-content/uploads/2026/12/homcom-stazione-fitness-a91-132.jpg'},
+  {cat:'AUDIO',name:'Cuffie Redmi Buds 8',description:'Auricolari wireless con cancellazione attiva del rumore e autonomia generosa.',url:'https://link.amazon/B05Cuv00V',img:'https://robefit.wordpress.com/wp-content/uploads/2026/10/61dcbxndrxl._ac_sl1500_.jpg'}
 ];
 
-function renderProduct(){const idx=(Math.floor(Date.now()/86400000)+productOffset)%PRODUCTS.length,p=PRODUCTS[idx];document.getElementById('productCategory').textContent=p.cat;document.getElementById('productName').textContent=p.name;document.getElementById('productDescription').textContent=p.description;document.getElementById('productImage').src=p.img;document.getElementById('amazonLink').href=p.url}
-function nextProduct(){productOffset=(productOffset+1)%PRODUCTS.length;renderProduct()}
+function renderProduct(){
+  const idx=(Math.floor(Date.now()/86400000)+productOffset)%PRODUCTS.length;
+  const p=PRODUCTS[idx];
+  document.getElementById('productCategory').textContent=p.cat;
+  document.getElementById('productName').textContent=p.name;
+  document.getElementById('productDescription').textContent=p.description;
+  document.getElementById('productImage').src=p.img;
+  document.getElementById('amazonLink').href=p.url;
+}
+
+function nextProduct(){
+  productOffset=(productOffset+1)%PRODUCTS.length;
+  renderProduct();
+}
 
 renderProduct();
 refresh();
 setupGate();
 recoverIndexedBackup();
-</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}</script></body></html>
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
