@@ -414,7 +414,7 @@ function toast(t){
 }
 
 function isSetupDone(){
-  return !!(state.setupComplete||(state.nick&&state.program&&Array.isArray(state.logs)&&state.logs.length));
+  return state.setupVersion===2&&!!state.setupComplete&&!!state.nick&&!!state.program&&Array.isArray(state.program.days)&&state.program.days.length>0;
 }
 
 function go(p){
@@ -948,7 +948,8 @@ function restoreBackup(e){
         ...defaultState(),
         ...x,
         drafts:x.drafts&&typeof x.drafts==='object'?x.drafts:{},
-        setupComplete:true
+        setupComplete:true,
+        setupVersion:2
       };
       save();
       document.querySelector('.nav').classList.remove('hide');
@@ -969,6 +970,7 @@ function completeSetup(){
   if(!state.nick){toast('Inserisci il tuo nome o ripristina un backup');return}
   if(!state.program||!Array.isArray(state.program.days)||!state.program.days.length){toast('Carica la scheda Excel o ripristina un backup');return}
   state.setupComplete=true;
+  state.setupVersion=2;
   save();
   document.querySelector('.nav').classList.remove('hide');
   go('home');
