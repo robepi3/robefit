@@ -105,7 +105,17 @@
     .prog-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
     .selector-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;flex:1}
     .selector-label{display:block;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--lime);margin-bottom:4px}
-  </style>
+  
+.setrow{display:grid;grid-template-columns:44px 1fr auto;padding:5px 7px;gap:5px;margin:6px 0}
+.setrow>label{grid-column:auto;width:44px;height:44px;justify-content:center;padding:0;background:none;border:0}
+.setrow>label input{width:32px;height:32px}
+.rep-control{gap:5px}
+.rep-adjust,.rep-value{width:44px;height:44px;border-radius:10px;padding:0;font-size:22px}
+.rep-value{width:54px;font-size:17px;color:white}
+.setrow *{touch-action:manipulation}
+.load-input.field{font-size:16px}
+@media(max-width:350px){.setrow{padding:4px 2px;gap:2px}.rep-control{gap:2px}.set-target{font-size:13px}}
+</style>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/robefit-icon-192.png?v=4">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/robefit-icon-180.png?v=4">
@@ -427,7 +437,8 @@ function go(p){
   document.querySelectorAll('section').forEach(x=>x.classList.add('hide'));
   document.getElementById(p).classList.remove('hide');
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
-  if(p==='workout')renderWorkout();
+  if(p==='home')refresh();
+  if(p==='workout'){syncSelectorsFromMemory();renderWorkout();}
   if(p==='progress')renderProgress();
   window.scrollTo(0,0);
 }
@@ -451,14 +462,30 @@ function getSessionStatus(dayName,weekName){
 }
 
 function getRememberedSession(){
-  let p=state.program;
+  const p=state.program;
   if(!p)return null;
-  if(state.lastSession&&p.days.some(d=>d.name===state.lastSession.day)&&p.weeks.includes(state.lastSession.week)){
-    return state.lastSession;
+  const order=p.weeks.flatMap(week=>p.days.map(({name:day})=>({day,week})));
+  const index=s=>order.findIndex(x=>x.day===s?.day&&x.week===s?.week);
+  const logs=(state.logs||[]).filter(l=>index(l)>=0&&
+    (!l.programName||l.programName===p.name)&&
+    (!l.programSnapshot?.imported||!p.imported||l.programSnapshot.imported===p.imported))
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const latest=logs.at(-1);
+  const remembered=order[index(state.lastSession)];
+  const today=localDateKey(new Date());
+  if(remembered){
+    const draft=state.drafts?.[sessionKey(remembered.day,remembered.week)];
+    if(draft?.sets?.length||Object.keys(draft?.loads||{}).length||state.lastSession.selectedOn===today)return remembered;
   }
-  let lastLog=[...(state.logs||[])].reverse().find(l=>p.days.some(d=>d.name===l.day)&&p.weeks.includes(l.week));
-  if(lastLog)return {day:lastLog.day,week:lastLog.week};
-  return {day:p.days[0]?.name||'',week:p.weeks[0]||''};
+  if(!latest)return order[0];
+  if(!isLogComplete(latest)||latest.date>=today)return order[index(latest)];
+  const finished=new Set(logs.filter(isLogComplete).map(index));
+  const start=index(latest);
+  for(let n=1;n<=order.length;n++){
+    const i=(start+n)%order.length;
+    if(!finished.has(i))return order[i];
+  }
+  return order[start];
 }
 
 function syncSelectorsFromMemory(){
@@ -504,7 +531,7 @@ function refresh(){
     ?(state.nick?'Avanti, '+state.nick+'.':'La costanza si costruisce una seduta alla volta.')
     :'Costruisci la tua costanza.';
   document.getElementById('nextText').textContent=p
-    ?(rem&&rem.day?'Ultimo allenamento: Workout '+rem.day+' · '+rem.week+'. Tocca per aprire la scheda.':'Scheda pronta. Apri Workout per iniziare.')
+    ?(rem&&rem.day?'Workout '+rem.day+' · '+rem.week+'. Tocca per aprire la scheda.':'Scheda pronta. Apri Workout per iniziare.')
     :'Importa la tua programmazione per iniziare.';
 
   if(p){
@@ -717,7 +744,7 @@ function onSessionSelectorChange(){
   let di=+document.getElementById('daySelect').value||0;
   let week=p.weeks[wi]||p.weeks[0];
   let day=p.days[di]?.name||p.days[0].name;
-  state.lastSession={day,week};
+  state.lastSession={day,week,selectedOn:localDateKey(new Date())};
   saveDraft();
   renderWorkout();
 }
@@ -764,14 +791,14 @@ function renderWorkout(){
         let d=draftEntry||prior[j]||{};
         let r=(d.reps===undefined||d.reps===null||d.reps==='')?target:d.reps;
         let isChecked=(draftEntry&&draftEntry.done)||(previous?.date===localDateKey(new Date())&&!draftEntry&&d.done);
-        return '<div class="setrow '+(isChecked?'done':'')+'" style="display:grid;grid-template-columns:1fr auto;gap:8px">'+
+        return '<div class="setrow '+(isChecked?'done':'')+'">'+
+          '<label><input class="set-done" type="checkbox" aria-label="Completa serie '+(j+1)+'" '+(isChecked?'checked':'')+' data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'"></label>'+
           '<span class="set-target">Serie '+(j+1)+'</span>'+
           '<div class="rep-control">'+
             '<button type="button" class="rep-adjust" data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'" data-d="-1">−</button>'+
-            '<span class="rep-value">'+esc(r)+'</span>'+
+            '<input class="rep-value" inputmode="numeric" aria-label="Ripetizioni serie '+(j+1)+'" value="'+esc(r)+'">'+
             '<button type="button" class="rep-adjust" data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'" data-d="1">+</button>'+
           '</div>'+
-          '<label style="grid-column:1/-1"><input class="set-done" type="checkbox" '+(isChecked?'checked':'')+' data-key="'+esc(key)+'" data-ex="'+esc(x.name)+'" data-j="'+j+'"> Serie completata</label>'+
         '</div>';
       }).join('')+
     '</div>';
@@ -787,6 +814,7 @@ function prescribedReps(exercise){
 }
 
 function draftSet(key,exercise,j){
+  rememberActiveWorkout();
   state.drafts=state.drafts||{};
   state.drafts[key]=state.drafts[key]||{sets:[],loads:{}};
   state.drafts[key].sets=Array.isArray(state.drafts[key].sets)?state.drafts[key].sets:[];
@@ -799,7 +827,14 @@ function draftSet(key,exercise,j){
   return a[i];
 }
 
+function rememberActiveWorkout(){
+  const day=state.program.days[+document.getElementById('daySelect').value].name;
+  const week=state.program.weeks[+document.getElementById('weekSelect').value];
+  state.lastSession={day,week};
+}
+
 function setExerciseLoad(key,exercise,value){
+  rememberActiveWorkout();
   state.drafts=state.drafts||{};
   state.drafts[key]=state.drafts[key]||{sets:[],loads:{}};
   state.drafts[key].loads=state.drafts[key].loads||{};
@@ -807,7 +842,21 @@ function setExerciseLoad(key,exercise,value){
   saveDraft();
 }
 
+document.addEventListener('focusin',e=>{
+  if(e.target.matches('.rep-value'))e.target.select();
+});
 document.addEventListener('change',e=>{
+  if(e.target.matches('.rep-value')){
+    const field=e.target, b=field.parentElement.querySelector('button').dataset;
+    const value=field.value.trim();
+    if(!/^\d+$/.test(value)){field.value=field.defaultValue;return}
+    const set=draftSet(b.key,b.ex,Number(b.j));
+    set.done=field.closest('.setrow').querySelector('.set-done').checked;
+    set.reps=value;
+    field.defaultValue=value;
+    saveDraft();
+    return;
+  }
   const loadInput=e.target.closest('.load-input');
   if(loadInput){setExerciseLoad(loadInput.dataset.key,loadInput.dataset.ex,loadInput.value);return;}
   const doneInput=e.target.closest('.set-done');
@@ -822,7 +871,8 @@ document.addEventListener('click',e=>{
   let b=e.target.closest('.rep-adjust');
   if(!b)return;
   let d=draftSet(b.dataset.key,b.dataset.ex,Number(b.dataset.j));
-  let raw=String(d.reps??prescribedReps(b.dataset.ex)??'0');
+  d.done=b.closest('.setrow').querySelector('.set-done').checked;
+  let raw=b.parentElement.querySelector('.rep-value').value;
   let m=raw.match(/^(\d+)(.*)$/);
   if(m)d.reps=String(Math.max(0,Number(m[1])+Number(b.dataset.d)))+m[2];
   else if(raw==='M'||raw==='m')d.reps=String(Math.max(0,Number(b.dataset.d)));
