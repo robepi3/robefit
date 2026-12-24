@@ -604,31 +604,45 @@ function drawCalendar(){
       plannedMap.set(x.weekday,x.name);
     }
   });
-  let planned=[...plannedMap.keys()],counts={done:0,incomplete:0,missed:0,upcoming:0};
+  const byDate=new Map(),performed=new Map();
+  for(const log of state.logs||[]){
+    if(!log.date)continue;
+    if(!byDate.has(log.date))byDate.set(log.date,[]);
+    byDate.get(log.date).push(log);
+    if(log.programName&&p.name&&log.programName!==p.name)continue;
+    const date=new Date(log.date+'T12:00:00');
+    if(Number.isNaN(date.getTime()))continue;
+    date.setDate(date.getDate()-(date.getDay()+6)%7);
+    const monday=localDateKey(date);
+    if(!performed.has(monday))performed.set(monday,new Set());
+    performed.get(monday).add(log.day);
+  }
+  let counts={done:0,incomplete:0,missed:0,upcoming:0};
 
   for(let i=0;i<first;i++)box.insertAdjacentHTML('beforeend','<div></div>');
   for(let n=1;n<=days;n++){
     let dt=new Date(y,m,n),wd=(dt.getDay()+6)%7,key=localDateKey(dt);
-    let isPlanned=planned.includes(wd),wName=plannedMap.get(wd)||'',cls='',mark='',title='';
-    if(isPlanned){
-      let logs=(state.logs||[]).filter(l=>l.date===key),hasComplete=logs.some(isLogComplete);
-      if(hasComplete){cls='done';mark=' ✓';title='Workout '+wName+' completato';counts.done++}
-      else if(logs.length>0){cls='incomplete';mark=' ◐';title='Workout '+wName+' parziale';counts.incomplete++}
-      else if(key<today){cls='missed';mark=' ×';title='Workout '+wName+' non svolto';counts.missed++}
+    const logs=byDate.get(key)||[],hasLog=logs.length>0;
+    const wName=plannedMap.get(wd);
+    const monday=localDateKey(new Date(y,m,n-wd));
+    let cls='',mark='',title='Riposo';
+    if(hasLog){
+      title=logs.map(l=>'Workout '+(l.day||'—')+(isLogComplete(l)?' completato':' parziale')).join(' · ');
+      if(logs.some(isLogComplete)){cls='done';mark=' ✓';counts.done++}
+      else{cls='incomplete';mark=' ◐';counts.incomplete++}
+    }else if(wName&&!performed.get(monday)?.has(wName)){
+      if(key<today){cls='missed';mark=' ×';title='Workout '+wName+' non svolto';counts.missed++}
       else{cls='planned';mark=' ·';title='Previsto: Workout '+wName;counts.upcoming++}
-    }else{
-      title='Riposo';
     }
     if(key===today)cls+=(cls?' ':'')+'today';
-    let hasLog=(state.logs||[]).some(l=>l.date===key);
     let dayHtml=hasLog
       ?'<button type="button" class="day '+cls+' has-log" title="'+esc(title)+' · Tocca per dettagli" aria-label="'+n+' '+esc(title)+'" data-date="'+esc(key)+'">'+n+mark+'</button>'
       :'<div class="day '+cls+'" title="'+esc(title)+'">'+n+mark+'</div>';
     box.insertAdjacentHTML('beforeend',dayHtml);
   }
-  document.getElementById('calendarSummary').textContent=planned.length
-    ?counts.done+' completati · '+counts.incomplete+' parziali · '+counts.missed+' saltati · '+counts.upcoming+' in programma'
-    :'Assegna i giorni della settimana nel Box Programmazione per evidenziare i giorni previsti.';
+  document.getElementById('calendarSummary').textContent=
+    'Giorni completati: '+counts.done+' · Parziali: '+counts.incomplete+
+    (plannedMap.size?' · Saltati: '+counts.missed+' · In programma: '+counts.upcoming:'');
 }
 
 function logDetailsHtml(log){
