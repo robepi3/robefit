@@ -115,6 +115,14 @@
 .setrow *{touch-action:manipulation}
 .load-input.field{font-size:16px}
 @media(max-width:350px){.setrow{padding:4px 2px;gap:2px}.rep-control{gap:2px}.set-target{font-size:13px}}
+
+    .past-row{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}
+    .past-row label{font-size:12px;color:var(--muted);min-width:0}
+    .past-row .field{font-size:16px;margin:4px 0;min-width:0;padding:10px 6px}
+    .past-row input[type=checkbox]{display:block;width:30px;height:30px;margin:6px 0;accent-color:var(--lime)}
+    .past-actions{position:sticky;bottom:-20px;background:#151914;display:flex;gap:8px;padding:8px 0 16px}
+    .past-actions button{margin:0;padding:12px 4px}
+    .past-actions .secondary{width:45%}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/robefit-icon-192.png?v=4">
@@ -657,9 +665,66 @@ function openDayDetails(date){
   let logs=(state.logs||[]).filter(l=>l.date===date);
   if(!logs.length)return;
   document.getElementById('dayModalTitle').textContent=new Date(date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  document.getElementById('dayModalContent').innerHTML=logs.map(logDetailsHtml).join('');
+  document.getElementById('dayModalContent').innerHTML=logs.map(l=>editLogButton(l)+logDetailsHtml(l)).join('');
+  document.getElementById('daySheet').scrollTop=0;
   document.getElementById('dayModal').classList.remove('hide');
   document.body.style.overflow='hidden';
+}
+
+function editLogButton(log){
+  if(!log.sets?.length)return '';
+  return '<button type="button" class="btn secondary" onclick="editSavedWorkout('+state.logs.indexOf(log)+')">Modifica allenamento · '+esc(log.day)+'</button>';
+}
+
+function editSavedWorkout(index){
+  const log=state.logs[index];
+  if(!log?.sets?.length)return;
+  openDayDetails(log.date);
+  const box=document.getElementById('dayModalContent');
+  box.innerHTML='<form id="pastEdit"><b>Workout '+esc(log.day)+' · '+esc(log.week)+'</b>'+
+    log.sets.map((s,i)=>
+      (i===0||s.exercise!==log.sets[i-1].exercise?'<h4>'+esc(s.exercise)+'</h4>':'')+
+      '<div class="past-row"><label>Serie '+esc(s.set)+'<input type="checkbox" '+(s.done?'checked':'')+'></label>'+
+      '<label>Carico (kg)<input class="field" inputmode="decimal" value="'+esc(s.load)+'"></label>'+
+      '<label>Ripetizioni<input class="field" value="'+esc(s.reps)+'"></label></div>'
+    ).join('')+
+    '<div role="alert"></div><div class="past-actions"><button type="button" class="btn secondary">Annulla</button><button type="submit" class="btn">Salva modifiche</button></div></form>';
+  const form=box.querySelector('form');
+  form.querySelector('button').onclick=()=>openDayDetails(log.date);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const rows=[...form.querySelectorAll('.past-row')];
+    const sets=rows.map((row,i)=>{
+      const [check,weight,reps]=row.querySelectorAll('input'),s=log.sets[i];
+      return {...s,done:check.checked,
+        load:weight.value===weight.defaultValue?s.load:weight.value.trim().replace(',','.'),
+        reps:reps.value===reps.defaultValue?s.reps:reps.value.trim()};
+    });
+    const error=form.querySelector('[role=alert]');
+    if(!sets.some(s=>s.done)){error.textContent='Spunta almeno una serie completata.';return}
+    if(state.logs[index]!==log){error.textContent='Riapri la seduta prima di modificare.';return}
+    const updated={...log,sets,completed:sets.every(s=>s.done)};
+    const next={...state,logs:state.logs.slice()};
+    next.logs[index]=updated;
+    // Retire only a matching partial draft. Keep any later work on the same workout.
+    const key=sessionKey(log.day,log.week),draft=state.drafts?.[key];
+    if(!isLogComplete(log)&&updated.completed&&draft?.sets?.length&&
+       (!log.programSnapshot?.imported||log.programSnapshot.imported===state.program?.imported)&&
+       localDateKey(new Date(draft.updatedAt))===log.date&&
+       draft.sets.every(d=>log.sets.some(s=>s.exercise===d.exercise&&s.set===d.set&&!!s.done===!!d.done&&String(s.reps)===String(d.reps)))&&
+       Object.entries(draft.loads||{}).every(([name,v])=>log.sets.some(s=>s.exercise===name&&String(s.load)===String(v)))){
+      next.drafts={...state.drafts};
+      delete next.drafts[key];
+    }
+    try{localStorage.setItem(KEY,JSON.stringify(next))}
+    catch{error.textContent='Salvataggio non riuscito. Controlla lo spazio disponibile.';return}
+    state=next;
+    persistIndexedBackup();
+    refresh();
+    renderProgress();
+    openDayDetails(log.date);
+    toast('Allenamento aggiornato');
+  };
 }
 
 function closeDayDetails(){
@@ -672,7 +737,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDayDetails()});
   let sheet=document.getElementById('daySheet'),startY=0;
   if(!sheet)return;
   sheet.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
-  sheet.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-startY>90)closeDayDetails()},{passive:true});
+  sheet.addEventListener('touchend',e=>{if(!sheet.querySelector("#pastEdit")&&e.changedTouches[0].clientY-startY>90)closeDayDetails()},{passive:true});
 })();
 
 function importExcel(inputId='excelFile',statusId='importStatus'){
@@ -968,7 +1033,7 @@ function renderProgress(){
       return '<div class="history-card">'+
         '<div class="history-date">'+esc(l.date)+' · Workout '+esc(l.day)+' · '+esc(l.week)+'</div>'+
         '<div class="history-meta">'+(isLogComplete(l)?'✓ Completato':'◐ In corso')+' · '+done+'/'+sets.length+' serie completate · '+esc(l.programName||'Programma')+'</div>'+
-        sets.map(s=>'<div class="sheet-set">Serie '+esc(s.set)+' · '+esc(s.exercise)+' · '+esc(s.load||'—')+' kg · '+esc(s.reps||'—')+' rip. · '+(s.done?'✓ completata':'non completata')+'</div>').join('')+
+        editLogButton(l)+sets.map(s=>'<div class="sheet-set">Serie '+esc(s.set)+' · '+esc(s.exercise)+' · '+esc(s.load||'—')+' kg · '+esc(s.reps||'—')+' rip. · '+(s.done?'✓ completata':'non completata')+'</div>').join('')+
       '</div>';
     }).join('')
     :'Ancora nessuna seduta registrata.';
