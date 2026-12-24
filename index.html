@@ -671,9 +671,30 @@ function openDayDetails(date){
   document.body.style.overflow='hidden';
 }
 
+function deleteSavedWorkout(index){
+  const log=state.logs[index];
+  if(!log)return;
+  const date=new Date(log.date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  const label='Workout '+log.day+' · '+log.week+' · '+date;
+  if(!window.confirm('Eliminare '+label+'?\n\nVerranno eliminate tutte le serie salvate di questa seduta. Questa operazione è definitiva.'))return;
+  const next={...state,logs:state.logs.filter((_,i)=>i!==index)};
+  try{localStorage.setItem(KEY,JSON.stringify(next))}
+  catch{window.alert('Salvataggio non riuscito. La seduta non è stata eliminata.');return}
+  state=next;
+  persistIndexedBackup();
+  refresh();
+  renderProgress();
+  if(!document.getElementById('dayModal').classList.contains('hide')){
+    if(state.logs.some(l=>l.date===log.date))openDayDetails(log.date);
+    else closeDayDetails();
+  }
+  toast('Allenamento eliminato');
+}
+
 function editLogButton(log){
   if(!log.sets?.length)return '';
-  return '<button type="button" class="btn secondary" onclick="editSavedWorkout('+state.logs.indexOf(log)+')">Modifica allenamento · '+esc(log.day)+'</button>';
+  return '<button type="button" class="btn secondary" onclick="editSavedWorkout('+state.logs.indexOf(log)+')">Modifica allenamento · '+esc(log.day)+'</button>'+
+    '<button type="button" class="btn secondary delete-log" style="color:#ff9797;border-color:#824040" onclick="deleteSavedWorkout('+state.logs.indexOf(log)+')">Elimina allenamento · '+esc(log.day)+' · '+esc(log.week)+'</button>';
 }
 
 function editSavedWorkout(index){
