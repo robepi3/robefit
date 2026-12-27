@@ -179,10 +179,18 @@
         <span class="pill" id="programMetaPill">SCHEDA</span>
       </div>
       <p class="muted" id="programInfo">Nessun file importato.</p>
+      <div class="prog-box">
+        <label for="programStart">Data di inizio della scheda attuale</label>
+        <input type="date" class="field" id="programStart" style="color-scheme:dark;min-width:0" required>
+        <button type="button" class="btn secondary" onclick="changeStart()">SALVA DATA</button>
+        <p class="fine">La pausa prima della nuova scheda conserva lo slancio. Gli allenamenti registrati restano nello storico.</p>
+      </div>
 
       <div class="prog-box">
         <label class="fine" for="homeExcelFile">MODIFICA O SOSTITUISCI SCHEDA EXCEL (.XLSX / .XLS)</label>
         <input id="homeExcelFile" class="field" type="file" accept=".xlsx,.xls">
+        <label class="fine" for="homeExcelFileStart">Data di inizio della nuova scheda</label>
+        <input class="field" style="color-scheme:dark;min-width:0" type="date" id="homeExcelFileStart" required>
         <button class="btn secondary" type="button" onclick="importExcel('homeExcelFile','homeImportStatus')">AGGIORNA SCHEDA EXCEL</button>
         <div id="homeImportStatus" class="fine" style="margin-top:8px"></div>
       </div>
@@ -289,6 +297,8 @@
         <p class="fine">Seleziona il file .xlsx o .xls con le sedute e le settimane per rilevare automaticamente i giorni di allenamento.</p>
       </div>
       <input id="excelFile" class="field" type="file" accept=".xlsx,.xls">
+        <label class="fine" for="excelFileStart">Data di inizio della nuova scheda</label>
+        <input class="field" style="color-scheme:dark;min-width:0" type="date" id="excelFileStart" required>
       <button class="btn secondary" type="button" onclick="importExcel('excelFile','importStatus')">CARICA E ANALIZZA SCHEDA</button>
       <div id="importStatus" class="fine" style="margin-top:10px"></div>
     </div>
@@ -458,7 +468,7 @@ function isLogComplete(log){
 function getSessionStatus(dayName,weekName){
   let key=sessionKey(dayName,weekName);
   let draft=(state.drafts||{})[key];
-  let logs=(state.logs||[]).filter(l=>l.day===dayName&&l.week===weekName);
+  let logs=(state.logs||[]).filter(l=>belongsTo(l,state.program)&&l.day===dayName&&l.week===weekName);
   let latest=logs.slice(-1)[0];
   let all=latest?.sets||[];
   let hasDraftProgress=Array.isArray(draft?.sets)&&draft.sets.some(s=>s.done);
@@ -517,7 +527,60 @@ function syncSelectorsFromMemory(){
   document.getElementById('weekSelect').value=String(Math.max(0,wi));
 }
 
+function programStart(p){
+  if(p.startDate)return p.startDate;
+  const imported=new Date(p.imported);
+  return localDateKey(isNaN(imported)?new Date():imported);
+}
+function changeStart(){
+  const input=document.getElementById('programStart');
+  if(!state.program||!input.reportValidity())return;
+  state.program.startDate=input.value;
+  save();
+  toast('Data di inizio aggiornata');
+}
+function belongsTo(log,p){
+  return (!log.programName||log.programName===p.name)&&
+    (!log.programSnapshot?.imported||!p.imported||log.programSnapshot.imported===p.imported);
+}
+function mondayKey(date){
+  const d=new Date(date+'T12:00:00');
+  d.setDate(d.getDate()-(d.getDay()+6)%7);
+  return localDateKey(d);
+}
+// Each schedule stops at replacement. Rest between schedules has no obligations.
+function trainingCalendar(p){
+  const byDate=new Map(),performed=new Map(),planned=new Map();
+  const plans=[...(state.scheduleHistory||[]),p];
+  for(const log of state.logs||[]){
+    if(!log.date)continue;
+    if(!byDate.has(log.date))byDate.set(log.date,[]);
+    byDate.get(log.date).push(log);
+    if(!isLogComplete(log))continue;
+    const plan=plans.slice().reverse().find(x=>belongsTo(log,x)&&log.date>=programStart(x)&&(!x.until||log.date<x.until));
+    if(!plan)continue;
+    if(!performed.has(plan))performed.set(plan,new Set());
+    performed.get(plan).add(mondayKey(log.date)+'/'+log.day);
+  }
+  for(const plan of plans){
+    const start=programStart(plan);
+    const cursor=new Date(start+'T12:00:00');
+    const duration=7*(plan.weeks?.length||plan.weekCount||1);
+    for(let i=0;i<duration;i++,cursor.setDate(cursor.getDate()+1)){
+      const key=localDateKey(cursor);
+      if(plan.until&&key>=plan.until)break;
+      const day=plan.days.find(d=>d.weekday===(cursor.getDay()+6)%7);
+      if(day&&!performed.get(plan)?.has(mondayKey(key)+'/'+day.name))planned.set(key,day.name);
+    }
+  }
+  return {byDate,planned};
+}
 function refresh(){
+  for(const id of ['homeExcelFileStart','excelFileStart']){
+    const field=document.getElementById(id);
+    if(!field.value)field.value=localDateKey(new Date());
+  }
+  if(state.program)document.getElementById('programStart').value=programStart(state.program);
   renderSchedule();
   let p=state.program;
   document.getElementById('helloName').textContent=state.nick?', '+state.nick:'';
@@ -544,17 +607,14 @@ function refresh(){
 
   if(p){
     syncSelectorsFromMemory();
-    let planned=p.days.map(d=>d.weekday).filter(x=>Number.isInteger(x)&&x>=0&&x<=6);
-    let dates=new Set(completedLogs.map(l=>l.date));
-    let streak=0,cursor=new Date();
-    cursor.setHours(12,0,0,0);
-    for(let n=0;n<370;n++){
-      let wd=(cursor.getDay()+6)%7;
-      if(planned.includes(wd)){
-        if(dates.has(localDateKey(cursor)))streak++;
-        else if(localDateKey(cursor)!==localDateKey(new Date()))break;
-      }
-      cursor.setDate(cursor.getDate()-1);
+    const start=programStart(p),today=localDateKey(new Date());
+    if(start>today)document.getElementById('nextText').textContent='Inizio il '+start.split('-').reverse().join('/')+' · Anteprima scheda';
+    const {planned,byDate}=trainingCalendar(p);
+    let streak=0;
+    for(const key of [...new Set([...planned.keys(),...byDate.keys()])].sort().reverse()){
+      if(key>today)continue;
+      if(byDate.get(key)?.some(isLogComplete))streak++;
+      else if(key<today&&planned.has(key))break;
     }
     document.getElementById('streak').textContent='🔥 '+streak;
   }else{
@@ -606,39 +666,20 @@ function drawCalendar(){
   }
   let now=new Date(),today=localDateKey(now),y=now.getFullYear(),m=now.getMonth();
   let first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
-  let plannedMap=new Map();
-  p.days.forEach(x=>{
-    if(Number.isInteger(x.weekday)&&x.weekday>=0&&x.weekday<=6&&!plannedMap.has(x.weekday)){
-      plannedMap.set(x.weekday,x.name);
-    }
-  });
-  const byDate=new Map(),performed=new Map();
-  for(const log of state.logs||[]){
-    if(!log.date)continue;
-    if(!byDate.has(log.date))byDate.set(log.date,[]);
-    byDate.get(log.date).push(log);
-    if(log.programName&&p.name&&log.programName!==p.name)continue;
-    const date=new Date(log.date+'T12:00:00');
-    if(Number.isNaN(date.getTime()))continue;
-    date.setDate(date.getDate()-(date.getDay()+6)%7);
-    const monday=localDateKey(date);
-    if(!performed.has(monday))performed.set(monday,new Set());
-    performed.get(monday).add(log.day);
-  }
+  const {byDate,planned}=trainingCalendar(p);
   let counts={done:0,incomplete:0,missed:0,upcoming:0};
 
   for(let i=0;i<first;i++)box.insertAdjacentHTML('beforeend','<div></div>');
   for(let n=1;n<=days;n++){
     let dt=new Date(y,m,n),wd=(dt.getDay()+6)%7,key=localDateKey(dt);
     const logs=byDate.get(key)||[],hasLog=logs.length>0;
-    const wName=plannedMap.get(wd);
-    const monday=localDateKey(new Date(y,m,n-wd));
+    const wName=planned.get(key);
     let cls='',mark='',title='Riposo';
     if(hasLog){
       title=logs.map(l=>'Workout '+(l.day||'—')+(isLogComplete(l)?' completato':' parziale')).join(' · ');
       if(logs.some(isLogComplete)){cls='done';mark=' ✓';counts.done++}
       else{cls='incomplete';mark=' ◐';counts.incomplete++}
-    }else if(wName&&!performed.get(monday)?.has(wName)){
+    }else if(wName){
       if(key<today){cls='missed';mark=' ×';title='Workout '+wName+' non svolto';counts.missed++}
       else{cls='planned';mark=' ·';title='Previsto: Workout '+wName;counts.upcoming++}
     }
@@ -650,7 +691,7 @@ function drawCalendar(){
   }
   document.getElementById('calendarSummary').textContent=
     'Giorni completati: '+counts.done+' · Parziali: '+counts.incomplete+
-    (plannedMap.size?' · Saltati: '+counts.missed+' · In programma: '+counts.upcoming:'');
+    (p.days.length?' · Saltati: '+counts.missed+' · In programma: '+counts.upcoming:'');
 }
 
 function logDetailsHtml(log){
@@ -765,6 +806,9 @@ function importExcel(inputId='excelFile',statusId='importStatus'){
   let f=document.getElementById(inputId)?.files?.[0],s=document.getElementById(statusId);
   if(!f){if(s)s.textContent='Seleziona prima un file Excel.';return}
   if(!window.XLSX){if(s)s.textContent='Libreria Excel non disponibile: verifica la connessione e riprova.';return}
+  const dateInput=document.getElementById(inputId+'Start');
+  if(!dateInput.reportValidity())return;
+  const startDate=dateInput.value;
   let r=new FileReader();
   r.onload=e=>{
     try{
@@ -810,7 +854,15 @@ function importExcel(inputId='excelFile',statusId='importStatus'){
       uniqueDays.forEach((d,idx)=>{
         if(uniqueDays.length<=4&&defaultWeekdays[idx]!==undefined)d.weekday=defaultWeekdays[idx];
       });
+      const old=state.program,today=localDateKey(new Date());
+      if(old&&programStart(old)<today){
+        state.scheduleHistory=state.scheduleHistory||[];
+        state.scheduleHistory.push({name:old.name,imported:old.imported,days:old.days,
+          startDate:programStart(old),until:today,weekCount:old.weeks.length});
+      }
+      state.lastSession=null;
       state.program={
+        startDate, separateDrafts:true,
         name:f.name.replace(/\.xlsx?$/i,''),
         days:uniqueDays,
         weeks:weeks.length?weeks:['W1'],
@@ -820,6 +872,7 @@ function importExcel(inputId='excelFile',statusId='importStatus'){
       state.drafts=state.drafts||{};
       save();
       if(s)s.textContent='Scheda importata: '+uniqueDays.length+' workout ('+uniqueDays.map(d=>d.name).join(', ')+'), '+state.program.weeks.length+' settimane, '+exercises.length+' esercizi.';
+      dateInput.value=localDateKey(new Date());
       toast('Scheda importata');
     }catch(err){
       if(s)s.textContent='Errore importazione: '+err.message;
@@ -828,7 +881,7 @@ function importExcel(inputId='excelFile',statusId='importStatus'){
   r.readAsArrayBuffer(f);
 }
 
-function sessionKey(day,week){return week+'_'+day}
+function sessionKey(day,week){return (state.program?.separateDrafts?state.program.imported+'|':'')+week+'_'+day}
 
 function prescriptionInfo(raw){
   let text=String(raw??'').replace(/\s*\(\s*\d+(?:[.,]\d+)?\s*%\s*\)/g,'').trim();
@@ -868,7 +921,7 @@ function renderWorkout(){
   current=p.exercises.filter(x=>x.day===day);
   let key=sessionKey(day,week);
   let draft=(state.drafts||{})[key]||{sets:[],loads:{}};
-  let previous=(state.logs||[]).filter(l=>l.day===day&&l.week===week).slice(-1)[0];
+  let previous=(state.logs||[]).filter(l=>belongsTo(l,p)&&l.day===day&&l.week===week).slice(-1)[0];
   let statusText=getSessionStatus(day,week);
 
   box.innerHTML='<div class="workout-heading"><strong>STATO SEDUTA · '+esc(statusText.toUpperCase())+'</strong><span>Workout '+esc(day)+' · '+esc(week)+'</span><small class="muted">Atleta: '+esc(state.nick||'Atleta')+'</small></div>'+
@@ -1019,7 +1072,7 @@ function finishWorkout(){
   state.logs=Array.isArray(state.logs)?state.logs:[];
   let today=localDateKey(new Date()),existing=-1;
   for(let i=state.logs.length-1;i>=0;i--){
-    if(state.logs[i].date===today&&state.logs[i].day===day&&state.logs[i].week===week){
+    if(belongsTo(state.logs[i],state.program)&&state.logs[i].date===today&&state.logs[i].day===day&&state.logs[i].week===week){
       existing=i;
       break;
     }
@@ -1188,3 +1241,4 @@ if('serviceWorker' in navigator){
 </script>
 </body>
 </html>
+
