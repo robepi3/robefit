@@ -93,6 +93,8 @@
       text-align:left;
     }
     .field[type="file"]{display:block;text-overflow:ellipsis}
+    .import-date,.import-date .field[type="date"],
+    .import-date .field[type="date"]::-webkit-date-and-time-value{text-align:center}
     .prog-box label[for]{display:block;overflow-wrap:anywhere}
     .fine{font-size:11px;color:var(--muted);line-height:1.45}
     .product{background:linear-gradient(130deg,#1b2117,#111510)}
@@ -199,24 +201,15 @@
       </div>
     </div>
 
-    <div class="card" id="homeProgramBox">
-      <div class="row">
-        <b>BOX PROGRAMMAZIONE</b>
-        <span class="pill" id="programMetaPill">SCHEDA</span>
-      </div>
-      <p class="muted" style="overflow-wrap:anywhere" id="programInfo">Nessun file importato.</p>
+    <div class="card">
+      <b>AGGIORNA SCHEDA EXCEL</b>
       <div class="prog-box">
-        <label for="programStart">Data di inizio della scheda attuale</label>
-        <input type="date" class="field" id="programStart" required>
-        <button type="button" class="btn secondary" onclick="changeStart()">SALVA DATA</button>
-        <p class="fine">La pausa prima della nuova scheda conserva lo slancio. Gli allenamenti registrati restano nello storico.</p>
-      </div>
-
-      <div class="prog-box">
-        <label class="fine" for="homeExcelFile">MODIFICA O SOSTITUISCI SCHEDA EXCEL (.XLSX / .XLS)</label>
+        <label class="fine" for="homeExcelFile">Modifica o sostituisci scheda Excel (.xlsx / .xls)</label>
         <input id="homeExcelFile" class="field" type="file" accept=".xlsx,.xls">
-        <label class="fine" for="homeExcelFileStart">Data di inizio della nuova scheda</label>
-        <input class="field" type="date" id="homeExcelFileStart" required>
+        <div class="import-date">
+          <label class="fine" for="homeExcelFileStart">Data di inizio della nuova scheda</label>
+          <input class="field" type="date" id="homeExcelFileStart" required>
+        </div>
         <button class="btn secondary" type="button" onclick="importExcel('homeExcelFile','homeImportStatus')">AGGIORNA SCHEDA EXCEL</button>
         <div id="homeImportStatus" class="fine" style="margin-top:8px"></div>
       </div>
@@ -558,13 +551,6 @@ function programStart(p){
   const imported=new Date(p.imported);
   return localDateKey(isNaN(imported)?new Date():imported);
 }
-function changeStart(){
-  const input=document.getElementById('programStart');
-  if(!state.program||!input.reportValidity())return;
-  state.program.startDate=input.value;
-  save();
-  toast('Data di inizio aggiornata');
-}
 function belongsTo(log,p){
   return (!log.programName||log.programName===p.name)&&
     (!log.programSnapshot?.imported||!p.imported||log.programSnapshot.imported===p.imported);
@@ -606,7 +592,6 @@ function refresh(){
     const field=document.getElementById(id);
     if(!field.value)field.value=localDateKey(new Date());
   }
-  if(state.program)document.getElementById('programStart').value=programStart(state.program);
   renderSchedule();
   let p=state.program;
   document.getElementById('helloName').textContent=state.nick?', '+state.nick:'';
@@ -614,11 +599,6 @@ function refresh(){
   if(nickInput&&document.activeElement!==nickInput)nickInput.value=state.nick||'';
 
   document.getElementById('programLabel').textContent=p?p.name:'NESSUNA SCHEDA';
-  document.getElementById('programMetaPill').textContent=p?p.weeks.length+' SETT. · '+p.days.length+' WORKOUT':'NESSUNA';
-  document.getElementById('programInfo').textContent=p
-    ?p.days.length+' sedute ('+p.days.map(d=>d.name).join(', ')+') · '+p.weeks.length+' settimane · '+p.exercises.length+' esercizi'
-    :'Nessun file importato.';
-
   let completedLogs=(state.logs||[]).filter(isLogComplete);
   document.getElementById('totalSessions').textContent=completedLogs.length;
   document.getElementById('monthLabel').textContent=new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'});
